@@ -39,21 +39,20 @@ public class RockchipSystemService extends SystemService {
 
     public RockchipSystemService(@NonNull Context context) {
         super(context);
-        createSystemContext();
-    }
-
-    private void createSystemContext() {
-        ActivityThread activityThread = ActivityThread.systemMain();
-        mSystemContext = activityThread.getSystemContext();
-        mPackageManager = mSystemContext.getPackageManager();
+        mSystemContext = context;
+        mPackageManager = context.getPackageManager();
     }
 
     @Override
     public void onStart() {
         // Initialize native services.
         System.loadLibrary("rockchip_servers");
-
         Log.d(TAG, "Apex service onStart");
+    }
+
+    @Override
+    public void onBootPhase(int phase) {
+        Slog.d(TAG, "onBootPhase: " + phase);
         final Context context = mSystemContext;
         if (mPackageManager.hasSystemFeature(FEATURE_ROCKCHIP_DISPLAY)) {
             try {
@@ -63,5 +62,15 @@ public class RockchipSystemService extends SystemService {
                 Slog.e(TAG, "Failed to start " + PLATFORM_DISPLAY_MANAGEMENT);
             }
         }
+    }
+
+    @Override
+    public void onUserUnlocking(@NonNull TargetUser user) {
+        Slog.d(TAG, "onUserUnlocking: " + user);
+    }
+
+    @Override
+    public void onUserUnlocked(@NonNull TargetUser user) {
+        Log.d(TAG, "Apex onUserUnlocked " + user);
     }
 }
