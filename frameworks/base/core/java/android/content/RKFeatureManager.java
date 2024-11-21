@@ -30,4 +30,12 @@ public abstract class RKFeatureManager {
      */
     @SdkConstant(SdkConstantType.FEATURE)
     public static final String FEATURE_ROCKCHIP_DISPLAY = "rockchip.software.display";
+
+    /**
+     * Feature for {@link #getSystemAvailableFeatures} and
+     * {@link #hasSystemFeature}: The device includes rockchip AI.
+     * @hide
+     */
+    @SdkConstant(SdkConstantType.FEATURE)
+    public static final String FEATURE_ROCKCHIP_AI = "rockchip.software.ai";
 }

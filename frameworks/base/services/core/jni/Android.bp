@@ -25,5 +25,10 @@ cc_library_shared {
         "libhidlbase",
         "libnativehelper",
         "rockchip.hardware.outputmanager@1.0",
+        "libandroid_runtime",
+        "libaudioclient",
+        "libbinder",
+        "libmedia",
+        "audioflinger-aidl-cpp",
     ],
 }

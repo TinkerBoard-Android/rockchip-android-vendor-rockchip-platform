@@ -25,4 +25,10 @@ public abstract class RKContext {
      * @hide
      */
     public static final String PLATFORM_DISPLAY_MANAGEMENT = "drm_device_management";
+
+    /**
+     * Platform AI Service
+     * @hide
+     */
+    public static final String PLATFORM_AI_MANAGEMENT = "rkai_management";
 }

@@ -25,11 +25,14 @@ import android.app.ActivityThread;
 
 import androidx.annotation.NonNull;
 
+import static android.content.RKFeatureManager.FEATURE_ROCKCHIP_AI;
 import static android.content.RKFeatureManager.FEATURE_ROCKCHIP_DISPLAY;
+import static android.content.RKContext.PLATFORM_AI_MANAGEMENT;
 import static android.content.RKContext.PLATFORM_DISPLAY_MANAGEMENT;
 
 import com.android.server.SystemService;
 import com.android.server.RkDisplayDeviceManagementService;
+import com.android.server.RkAiManagerService;
 
 public class RockchipSystemService extends SystemService {
 
@@ -60,6 +63,17 @@ public class RockchipSystemService extends SystemService {
                     new RkDisplayDeviceManagementService(context));
             } catch (Throwable e) {
                 Slog.e(TAG, "Failed to start " + PLATFORM_DISPLAY_MANAGEMENT);
+            }
+        }
+
+        if (mPackageManager.hasSystemFeature(FEATURE_ROCKCHIP_AI)) {
+            try {
+                Slog.i(TAG, "add service: " + PLATFORM_AI_MANAGEMENT);
+                ServiceManager.addService(PLATFORM_AI_MANAGEMENT,
+                    new RkAiManagerService(context));
+            } catch (Exception e) {
+                Slog.e(TAG, "Failed to start " + PLATFORM_AI_MANAGEMENT);
+                e.printStackTrace();
             }
         }
     }
