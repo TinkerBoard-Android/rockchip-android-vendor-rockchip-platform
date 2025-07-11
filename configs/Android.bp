@@ -1,0 +1,20 @@
+phony {
+    name: "configs_rockit_bundle",
+    required: [
+        "rt_audio_config.xml",
+        "rt_video_config.xml"
+    ],
+}
+
+
+prebuilt_etc {
+    name: "rt_audio_config.xml",
+    src: "rt_audio_config.xml",
+    filename_from_src: true,
+}
+
+prebuilt_etc {
+    name: "rt_video_config.xml",
+    src: "rt_video_config.xml",
+    filename_from_src: true,
+}
