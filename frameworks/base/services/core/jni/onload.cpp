@@ -22,6 +22,7 @@
 namespace android {
 int register_com_android_server_rkdisplay_RkDisplayModes(JNIEnv*);
 int register_com_android_server_RkAiManagerService(JNIEnv*);
+int register_com_android_server_RkHandWriteManagementService(JNIEnv* env);
 };
 
 using namespace android;
@@ -38,5 +39,6 @@ extern "C" jint JNI_OnLoad(JavaVM* vm, void* /* reserved */)
     ALOG_ASSERT(env, "Could not retrieve the env!");
     register_com_android_server_rkdisplay_RkDisplayModes(env);
     register_com_android_server_RkAiManagerService(env);
+    register_com_android_server_RkHandWriteManagementService(env);
     return JNI_VERSION_1_4;
 }

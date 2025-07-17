@@ -30,5 +30,8 @@ cc_library_shared {
         "libbinder",
         "libmedia",
         "audioflinger-aidl-cpp",
+        "libui",
+        "libgui",
+        "libjnigraphics",
     ],
 }

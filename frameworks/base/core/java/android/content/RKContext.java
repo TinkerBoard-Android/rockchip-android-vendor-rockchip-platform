@@ -37,4 +37,9 @@ public abstract class RKContext {
      * @hide
      */
     public static final String PLATFORM_MAGICBOOST_SERVICE = "magic_boost_service";
+
+    /** Platform Handwriting Management Service
+     * @hide
+     */
+    public static final String PLATFORM_HANDWRITE_MANAGEMENT = "rkhandwrite_management";
 }

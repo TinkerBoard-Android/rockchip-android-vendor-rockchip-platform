@@ -46,4 +46,10 @@ public abstract class RKFeatureManager {
      */
     @SdkConstant(SdkConstantType.FEATURE)
     public static final String FEATURE_ROCKCHIP_MAGICBOOST = "rockchip.software.magicboost";
+
+    /** {@link #hasSystemFeature}: The device includes rockchip rkhandwrite.
+     * @hide
+     */
+    @SdkConstant(SdkConstantType.FEATURE)
+    public static final String FEATURE_ROCKCHIP_RKHANDWRITE = "rockchip.software.rkhandwrite";
 }
