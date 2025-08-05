@@ -1,0 +1,12 @@
+filegroup {
+    name: "service-core-injector-sources",
+    srcs: [
+        "core/java/**/*.java",
+        "core/java/**/*.aidl",
+    ],
+    // Add path to resolve AIDL imports
+    path: "core/java",
+    appendTo: [
+        "services.core-aidl-sources",
+    ],
+}
