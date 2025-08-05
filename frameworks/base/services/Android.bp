@@ -14,12 +14,18 @@
 
 java_library {
     name: "service-rockchip",
-    srcs: ["**/*.java"],
+    srcs: [
+        "**/*.java",
+        ":magicboost-service-sources",
+    ],
     //sdk_version: "system_server_current",
     libs: [
         "services",
         "framework-annotations-lib",
         "androidx.annotation_annotation",
+    ],
+    static_libs: [
+        "rockchip.hardware.power-V1-java",
     ],
     platform_apis: true,
     installable: true,

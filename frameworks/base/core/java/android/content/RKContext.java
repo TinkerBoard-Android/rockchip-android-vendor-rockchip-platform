@@ -31,4 +31,10 @@ public abstract class RKContext {
      * @hide
      */
     public static final String PLATFORM_AI_MANAGEMENT = "rkai_management";
+
+    /**
+     * Platform MagicBoost Service
+     * @hide
+     */
+    public static final String PLATFORM_MAGICBOOST_SERVICE = "magic_boost_service";
 }

@@ -1,0 +1,185 @@
+package com.rockchip.server;
+
+import android.annotation.NonNull;
+
+import android.content.Context;
+import android.content.RKContext;
+import android.content.RKFeatureManager;
+
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.Message;
+import android.os.RemoteException;
+import android.util.Slog;
+
+import android.rockchip.app.IMagicBoostNotifier;
+import android.rockchip.app.PlfEventData;
+
+import com.android.server.LocalServices;
+import com.android.server.SystemService;
+
+import com.android.server.am.VendorActivityManagerServiceInternal;
+import com.android.server.ProcessStateInfo;
+
+import com.rockchip.server.Action;
+import com.rockchip.policy.PolicyInfo;
+import com.rockchip.server.action.PowerHALBoost;
+import com.rockchip.server.action.ProcessSched;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MagicBoostCoreService extends SystemService {
+    private static final String TAG = "MagicBoostCoreService";
+    private final Context mContext;
+    private PolicyManager mPolicyManager;
+    private EventManager mEventManager;
+    private MagicBoostInternal mLocalService;
+    private VendorActivityManagerServiceInternal mVendorAmsInternal;
+
+    // Action execution units
+    private PowerHALBoost mPowerHalBoostAction;
+    private ProcessSched mProcessSchedAction;
+
+    private boolean mIsSupported = false;
+
+    public MagicBoostCoreService(Context context) {
+        super(context);
+        mContext = context;
+        mIsSupported = context.getPackageManager().hasSystemFeature(RKFeatureManager.FEATURE_ROCKCHIP_MAGICBOOST);
+        if (mIsSupported) {
+            mPolicyManager = new PolicyManager(mContext);
+            mEventManager = new EventManager(mContext, mPolicyManager);
+            mLocalService = new LocalServiceInternal();
+
+            mPowerHalBoostAction = new PowerHALBoost(mContext);
+            mProcessSchedAction = new ProcessSched(mContext);
+        }
+    }
+
+    @Override
+    public void onStart() {
+        if (!mIsSupported) {
+            Slog.e(TAG, "MagicBoostCoreService not supported");
+            return;
+        }
+
+        Slog.i(TAG, "MagicBoostCoreService starting...");
+
+        publishBinderService(RKContext.PLATFORM_MAGICBOOST_SERVICE, mBinder);
+        LocalServices.addService(MagicBoostInternal.class, mLocalService);
+        mVendorAmsInternal = LocalServices.getService(VendorActivityManagerServiceInternal.class);
+        loadPoliciesFromFile("/system/etc/magic_boost_policies.json");
+    }
+
+    @Override
+    public void onBootPhase(@BootPhase int phase) {
+        if (!mIsSupported) {
+            Slog.e(TAG, "MagicBoostCoreService not supported");
+            return;
+        }
+
+        Slog.i(TAG, "MagicBoostCoreService onBootPhase: " + phase);
+        if (phase == SystemService.PHASE_BOOT_COMPLETED) {
+            Slog.i(TAG, "MagicBoostCoreService onBootPhase: PHASE_BOOT_COMPLETED");
+            mEventManager.onSystemReady();
+        }
+    }
+
+    private void loadPoliciesFromFile(String filePath) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            StringBuilder jsonString = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                jsonString.append(line);
+            }
+            mPolicyManager.loadPolicies(jsonString.toString());
+        } catch (IOException e) {
+            Slog.e(TAG, "Error reading policy config file: " + filePath, e);
+        }
+    }
+
+    private final IBinder mBinder = new IMagicBoostNotifier.Stub() {
+        @Override
+        public void reportEvent(PlfEventData eventData) throws RemoteException {
+            if (mEventManager != null) {
+                mEventManager.onReportEvent(eventData);
+            }
+        }
+
+        @Override
+        public void reportNativeEvent(String eventName, int data1, int data2, int data3, int data4) throws RemoteException {
+            // Handle native events if necessary
+        }
+    };
+
+    private final class LocalServiceInternal extends MagicBoostInternal {
+        @Override
+        public boolean doAction(int policyId, String actionName, String actionInfo) {
+            Action action;
+            try {
+                action = Action.valueOf(actionName);
+            } catch (Exception e) {
+                Slog.e(TAG, "Do not support this action : " + actionName);
+                return false;
+            }
+
+            switch (action) {
+                case POWER_BOOST:
+                    mPowerHalBoostAction.doAction(actionInfo, true);
+                    break;
+                case STOP_POWER_BOOST:
+                    mPowerHalBoostAction.doAction(actionInfo, false);
+                    break;
+                case PROCESS_SCHED:
+                    mProcessSchedAction.doAction(actionInfo, true);
+                    break;
+                case STOP_PROCESS_SCHED:
+                    mProcessSchedAction.doAction(actionInfo, false);
+                    break;
+                default:
+                    return false;
+            }
+            return true;
+        }
+
+        @Override
+        public Object exec(String policyName, String fun, Object... args) {
+            return mPolicyManager.execPolicyFunction(policyName, fun, args);
+        }
+
+        @Override
+        public Object exec(int policyId, String fun, Object... args) {
+            return mPolicyManager.execPolicyFunction(policyId, fun, args);
+        }
+
+        @Override
+        public PolicyInfo getPolicyInfo(String name) {
+            return mPolicyManager.getPolicyInfo(name);
+        }
+
+        @Override
+        public List<ProcessStateInfo> getRunningProcesses() {
+            if (mVendorAmsInternal != null) {
+                return mVendorAmsInternal.getRunningProcesses();
+            }
+            return new ArrayList<>();
+        }
+
+        @Override
+        public ProcessStateInfo getTopApp() {
+            if (mVendorAmsInternal != null) {
+                List<ProcessStateInfo> runningProcesses = mVendorAmsInternal.getRunningProcesses();
+                if (runningProcesses != null && !runningProcesses.isEmpty()) {
+                    return runningProcesses.get(0);
+                }
+            }
+            return null;
+        }
+    }
+}

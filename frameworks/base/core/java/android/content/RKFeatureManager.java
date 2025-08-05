@@ -38,4 +38,12 @@ public abstract class RKFeatureManager {
      */
     @SdkConstant(SdkConstantType.FEATURE)
     public static final String FEATURE_ROCKCHIP_AI = "rockchip.software.ai";
+
+    /**
+     * Feature for {@link #getSystemAvailableFeatures} and
+     * {@link #hasSystemFeature}: The device includes rockchip MagicBoost.
+     * @hide
+     */
+    @SdkConstant(SdkConstantType.FEATURE)
+    public static final String FEATURE_ROCKCHIP_MAGICBOOST = "rockchip.software.magicboost";
 }

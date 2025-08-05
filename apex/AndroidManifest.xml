@@ -23,5 +23,10 @@
             android:path="/apex/com.rockchip.fwkservices/javalib/service-rockchip.jar"
             android:initOrder="1"
         />
+        <apex-system-service
+            android:name="com.rockchip.server.MagicBoostCoreService"
+            android:path="/apex/com.rockchip.fwkservices/javalib/service-rockchip.jar"
+            android:initOrder="2"
+        />
     </application>
 </manifest>
