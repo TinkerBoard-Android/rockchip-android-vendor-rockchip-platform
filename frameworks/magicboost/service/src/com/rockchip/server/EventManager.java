@@ -10,8 +10,12 @@ import android.os.Message;
 import com.rockchip.policy.PolicyBase;
 import android.util.Slog;
 
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
+
 public class EventManager {
     private static final String TAG = EventManager.class.getSimpleName();
+    private static Boolean DEBUG = false;
     private final Handler mEventHandler;
     private final PolicyManager mPolicyManager;
     private final Context mContext;
@@ -39,8 +43,16 @@ public class EventManager {
         mSystemListener.onSystemReady();
     }
 
+    public void dump(FileDescriptor fd, PrintWriter pw, String[] args) {
+        if (args.length > 0 && "debug".equals(args[0])) {
+            DEBUG = true;
+        }
+    }
+
     public void onReportEvent(PlfEventData eventData) {
-        Slog.i(TAG, "onReportEvent: " + eventData);
+        if (DEBUG) {
+            Slog.i(TAG, "onReportEvent: " + eventData);
+        }
         if (mIsSystemReady) {
             Message msg = mEventHandler.obtainMessage(0, eventData);
             mEventHandler.sendMessage(msg);
@@ -48,7 +60,9 @@ public class EventManager {
     }
 
     private void dispatchEvent(PlfEventData eventData) {
-        Slog.i(TAG, "dispatchEvent: " + eventData);
+        if (DEBUG) {
+            Slog.i(TAG, "dispatchEvent: " + eventData);
+        }
         List<PolicyBase> policies = mPolicyManager.getAllPolicies();
         for (PolicyBase policy : policies) {
             if (policy.getPolicyInfo().events.contains(eventData.getEventName())) {

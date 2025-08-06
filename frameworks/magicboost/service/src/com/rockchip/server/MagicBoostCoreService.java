@@ -17,6 +17,7 @@ import android.util.Slog;
 import android.rockchip.app.IMagicBoostNotifier;
 import android.rockchip.app.PlfEventData;
 
+import com.android.internal.util.DumpUtils;
 import com.android.server.LocalServices;
 import com.android.server.SystemService;
 
@@ -31,10 +32,13 @@ import com.rockchip.server.action.ProcessSched;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MagicBoostCoreService extends SystemService {
+    private static Boolean DEBUG = false;
     private static final String TAG = "MagicBoostCoreService";
     private final Context mContext;
     private PolicyManager mPolicyManager;
@@ -116,11 +120,30 @@ public class MagicBoostCoreService extends SystemService {
         public void reportNativeEvent(String eventName, int data1, int data2, int data3, int data4) throws RemoteException {
             // Handle native events if necessary
         }
+
+        @Override
+        public void dump(FileDescriptor fd, PrintWriter pw, String[] args) {
+            if (!DumpUtils.checkDumpPermission(mContext, TAG, pw)) return;
+            if (args.length > 0 && "debug".equals(args[0])) {
+                DEBUG = true;
+            }
+
+            pw.println("MagicBoostCoreService dump:");
+            if (mPolicyManager != null) {
+                mPolicyManager.dump(fd, pw, args);
+            }
+            if (mEventManager != null) {
+                mEventManager.dump(fd, pw, args);
+            }
+        }
     };
 
     private final class LocalServiceInternal extends MagicBoostInternal {
         @Override
         public boolean doAction(int policyId, String actionName, String actionInfo) {
+            if (DEBUG) {
+                Slog.i(TAG, "doAction: " + mPolicyManager.getPolicyNameByPolicyId(policyId) + " " + actionName + " " + actionInfo);
+            }
             Action action;
             try {
                 action = Action.valueOf(actionName);
@@ -150,17 +173,27 @@ public class MagicBoostCoreService extends SystemService {
 
         @Override
         public Object exec(String policyName, String fun, Object... args) {
+            if (DEBUG) {
+                Slog.i(TAG, "exec: " + policyName + " " + fun + " " + args);
+            }
             return mPolicyManager.execPolicyFunction(policyName, fun, args);
         }
 
         @Override
         public Object exec(int policyId, String fun, Object... args) {
+            if (DEBUG) {
+                Slog.i(TAG, "exec: " + mPolicyManager.getPolicyNameByPolicyId(policyId) + " " + fun + " " + args);
+            }
             return mPolicyManager.execPolicyFunction(policyId, fun, args);
         }
 
         @Override
         public PolicyInfo getPolicyInfo(String name) {
-            return mPolicyManager.getPolicyInfo(name);
+            PolicyInfo policyInfo = mPolicyManager.getPolicyInfo(name);
+            if (DEBUG) {
+                Slog.i(TAG, "getPolicyInfo: " + name + " " + policyInfo);
+            }
+            return policyInfo;
         }
 
         @Override

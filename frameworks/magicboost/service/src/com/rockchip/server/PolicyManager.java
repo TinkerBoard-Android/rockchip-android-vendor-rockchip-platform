@@ -5,6 +5,8 @@ import com.rockchip.policy.PolicyBase;
 import com.rockchip.policy.PolicyInfo;
 import android.util.Slog;
 
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -48,6 +50,15 @@ public class PolicyManager {
         } else {
             Slog.w(TAG, "Policy not found: " + policyName);
         }
+    }
+
+    public String getPolicyNameByPolicyId(int policyId) {
+        for (PolicyBase policy : mPolicyList) {
+            if (policy.getPolicyInfo().id == policyId) {
+                return policy.getPolicyInfo().name;
+            }
+        }
+        return "unknown";
     }
 
     public PolicyBase getPolicy(String policyName) {
@@ -95,5 +106,14 @@ public class PolicyManager {
             return policy.getPolicyInfo();
         }
         return null;
+    }
+
+    public void dump(FileDescriptor fd, PrintWriter pw, String[] args) {
+        pw.println("PolicyManager dump:");
+        synchronized (mPolicyList) {
+            for (PolicyBase policy : mPolicyList) {
+                pw.println("  " + policy.getPolicyInfo());
+            }
+        }
     }
 }

@@ -83,4 +83,16 @@ public class PolicyInfo {
         }
         return actionsArray;
     }
+
+    @Override
+    public String toString() {
+        return "PolicyInfo{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", classname='" + classname + '\'' +
+                ", enabled=" + enabled +
+                ", priority=" + priority +
+                ", events=" + events.toString() +
+                '}';
+    }
 }

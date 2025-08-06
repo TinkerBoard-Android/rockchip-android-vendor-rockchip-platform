@@ -48,9 +48,6 @@ public abstract class PolicyBase {
                     JSONObject jo = array.getJSONObject(i);
                     actionName = jo.getString("name");
                     actionMapper = new ActionMapper(actionName, jo);
-                    Slog.i(TAG, "Action name: " + actionName
-                            + " Action info : " + actionMapper.getActionInfo(data)
-                            + " data : " + data);
                     if (mInternal != null) {
                         mInternal.doAction(mInfo.id, actionName, actionMapper.getActionInfo(data));
                     }
