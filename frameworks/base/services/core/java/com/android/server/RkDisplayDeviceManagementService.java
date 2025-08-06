@@ -90,7 +90,7 @@ public class RkDisplayDeviceManagementService extends IRkDisplayDeviceManagement
         hdmiFilter.addAction(ACTION_PLUGGED);
 	    hdmiFilter.addAction("android.intent.action.DP_PLUGGED");
         mHdmiReceiver = new HdmiReceiver(mdrmModes);
-        mContext.registerReceiver(mHdmiReceiver,hdmiFilter);
+        mContext.registerReceiver(mHdmiReceiver, hdmiFilter, Context.RECEIVER_EXPORTED);
     }
 
     public String[] listInterfaces(int display) {
