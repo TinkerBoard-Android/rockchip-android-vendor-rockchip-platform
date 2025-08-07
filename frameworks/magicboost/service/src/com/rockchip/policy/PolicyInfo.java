@@ -53,16 +53,16 @@ public class PolicyInfo {
     public void addEvent(String event) {
         if (!events.contains(event)) {
             events.add(event);
-             Slog.i(TAG, event + " registered in Policy : " + name);
+            Slog.i(TAG, event + " registered in Policy : " + name);
         } else {
-            Slog.i(TAG, event + " already registered in Policy : " + name);
+            Slog.w(TAG, event + " already registered in Policy : " + name);
         }
     }
     public void removeEvent(String event) {
         if (events.contains(event)) {
             events.remove(event);
         } else {
-            Slog.i(TAG, event + " no need unregister in Policy : " + name);
+            Slog.w(TAG, event + " no need unregister in Policy : " + name);
         }
     }
 

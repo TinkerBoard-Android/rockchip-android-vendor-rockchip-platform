@@ -124,16 +124,59 @@ public class MagicBoostCoreService extends SystemService {
         @Override
         public void dump(FileDescriptor fd, PrintWriter pw, String[] args) {
             if (!DumpUtils.checkDumpPermission(mContext, TAG, pw)) return;
-            if (args.length > 0 && "debug".equals(args[0])) {
-                DEBUG = true;
+
+            if (args.length > 0) {
+                if ("debug".equals(args[0])) {
+                    boolean debugPolicy = false;
+                    boolean debugEvent = false;
+                    boolean debugCore = false;
+
+                    if (args.length > 1) {
+                        String debugCompString = args[1];
+                        if (debugCompString.equals("all")) {
+                            debugPolicy = true;
+                            debugEvent = true;
+                            debugCore = true;
+                        } else if (debugCompString.equals("policy")) {
+                            debugPolicy = true;
+                        } else if (debugCompString.equals("event")) {
+                            debugEvent = true;
+                        } else if (debugCompString.equals("core")) {
+                            debugCore = true;
+                        } else {
+                            pw.println("Invalid debug component: " + debugCompString);
+                            return;
+                        }
+                    } else {
+                        debugCore = true;
+                        pw.println("[core] debug state will be switched");
+                        pw.println("usage: dumpsys "+ RKContext.PLATFORM_MAGICBOOST_SERVICE + " debug [component]");
+                        pw.println("component: all, policy, event, core");
+                    }
+
+                    if (debugPolicy) {
+                        if (mPolicyManager != null) {
+                            mPolicyManager.switchDebug();
+                            pw.println("[policy] debug state will be switched");
+                        }
+                    }
+                    if (debugEvent) {
+                        if (mEventManager != null) {
+                            mEventManager.switchDebug();
+                            pw.println("[event] debug state will be switched");
+                        }
+                    }
+                    if (debugCore) {
+                        DEBUG = !DEBUG;
+                        pw.println("[core] has been " + (DEBUG ? "enabled" : "disabled"));
+                    }
+                    return;
+                }
             }
 
             pw.println("MagicBoostCoreService dump:");
             if (mPolicyManager != null) {
                 mPolicyManager.dump(fd, pw, args);
-            }
-            if (mEventManager != null) {
-                mEventManager.dump(fd, pw, args);
             }
         }
     };

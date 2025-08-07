@@ -15,6 +15,7 @@ import com.rockchip.server.ActionMapper;
 
 public abstract class PolicyBase {
     private final static String TAG = PolicyBase.class.getSimpleName();
+    protected Boolean DEBUG = false;
     protected Context mContext;
     protected PolicyInfo mInfo;
     public MagicBoostInternal mInternal;
@@ -28,6 +29,10 @@ public abstract class PolicyBase {
         this.mContext = context;
         this.mInfo = info;
         mInternal = LocalServices.getService(MagicBoostInternal.class);
+    }
+
+    public void switchDebug() {
+        DEBUG = !DEBUG;
     }
 
     public void updatePolicyInfo(PolicyInfo info) {

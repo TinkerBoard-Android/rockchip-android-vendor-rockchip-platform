@@ -27,7 +27,6 @@ public class TouchPolicy extends PolicyBase{
 
     private static final String FLING_BOOST_TAG = "flingBoost";
     private static final int FLING_BOOST_SESSION = 1;
-    private static final Boolean DEBUG = true;
     private static final String TIMING_MOVE = "move";
     private static final String TIMING_FLING = "fling";
     private static final String TIMING_UP_CANCEL = "up_or_cancel";

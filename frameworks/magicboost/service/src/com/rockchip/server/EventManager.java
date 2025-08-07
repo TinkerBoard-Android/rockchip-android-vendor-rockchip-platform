@@ -43,10 +43,8 @@ public class EventManager {
         mSystemListener.onSystemReady();
     }
 
-    public void dump(FileDescriptor fd, PrintWriter pw, String[] args) {
-        if (args.length > 0 && "debug".equals(args[0])) {
-            DEBUG = true;
-        }
+    public void switchDebug() {
+        DEBUG = !DEBUG;
     }
 
     public void onReportEvent(PlfEventData eventData) {

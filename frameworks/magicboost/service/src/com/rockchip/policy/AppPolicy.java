@@ -27,8 +27,6 @@ import org.json.JSONObject;
 public class AppPolicy extends PolicyBase {
     private final static String TAG = AppPolicy.class.getSimpleName();
 
-    private static final Boolean DEBUG = true;
-
     private static final String ACTIVITY_START = "activity_start";
     private static final String ACTIVITY_END = "activity_end";
     private static final String ACTIVITY_RESUMED = "activity_resumed";
@@ -152,7 +150,9 @@ public class AppPolicy extends PolicyBase {
         if (!isNeedSetKswapdLittleCore(pkgName)) return;
         ArrayList<Integer> kswapdId = getPidByProcessName("kswapd");
         for (int tid : kswapdId) {
-            Slog.i(TAG, "kswapd tid ：" + tid + ",enable=" + enable);
+            if (DEBUG) {
+                Slog.i(TAG, "kswapd tid: " + tid + ",enable=" + enable);
+            }
             if (tid <= 0) {
                 return;
             }
@@ -161,7 +161,9 @@ public class AppPolicy extends PolicyBase {
                 //if mask is 9, cpuset little cpu core ; if mask is -1, clear cpuset
                 if (mPowerHALManager != null) {
                     mPowerHALManager.setAffinity(tid, mask);
-                    Slog.i(TAG, "setLittleCore for tid：" + tid + ",mask = " + mask);
+                    if (DEBUG) {
+                        Slog.i(TAG, "setLittleCore for tid: " + tid + ",mask: " + mask);
+                    }
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -170,15 +172,21 @@ public class AppPolicy extends PolicyBase {
     }
 
     private boolean isNeedSetKswapdLittleCore(String pkgName) {
-        Slog.i(TAG, "isNeedSetKswapdLittleCore pkgName = " + pkgName);
+        if (DEBUG) {
+            Slog.i(TAG, "isNeedSetKswapdLittleCore pkgName = " + pkgName);
+        }
 
         for (String app : mKswapdLittleApp) {
             if (app.equals(pkgName)) {
-                Slog.i(TAG, "isNeedSetKswapdLittleCore true");
+                if (DEBUG) {
+                    Slog.i(TAG, "isNeedSetKswapdLittleCore true");
+                }
                 return true;
             }
         }
-        Slog.i(TAG, "isNeedSetKswapdLittleCore false");
+        if (DEBUG) {
+            Slog.i(TAG, "isNeedSetKswapdLittleCore false");
+        }
         return false;
     }
 

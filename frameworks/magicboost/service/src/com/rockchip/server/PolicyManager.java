@@ -116,4 +116,12 @@ public class PolicyManager {
             }
         }
     }
+
+    public void switchDebug() {
+        synchronized (mPolicyList) {
+            for (PolicyBase policy : mPolicyList) {
+                policy.switchDebug();
+            }
+        }
+    }
 }

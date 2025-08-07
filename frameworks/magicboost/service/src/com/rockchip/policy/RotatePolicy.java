@@ -29,7 +29,9 @@ public class RotatePolicy extends PolicyBase {
         if (eventData.getEventName().equals(PlfEvent.PLATFORM_EVENT_ORIENTATION_CHANGED)) {
             if (mInternal != null) {
                 ProcessStateInfo topProcess = mInternal.getTopApp();
-                Slog.i(TAG, "topProcess is " + topProcess);
+                if (DEBUG) {
+                    Slog.i(TAG, "topProcess is " + topProcess);
+                }
                 if (topProcess != null) {
                     execActions(ORIENTATION_CHANGED, topProcess.getPackageName());
                 }
