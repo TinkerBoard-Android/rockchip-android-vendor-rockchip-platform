@@ -47,6 +47,9 @@ apex {
         "com.rockchip.fwkservices-systemserverclasspath-fragment",
     ],
     key: "com.rockchip.fwkservices.key",
+    prebuilts: [
+        "magic_boost_policies.json",
+    ],
     updatable: false,
     required: [
         "librockchip_servers",

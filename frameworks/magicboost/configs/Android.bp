@@ -1,0 +1,5 @@
+prebuilt_etc {
+    name: "magic_boost_policies.json",
+    src: "magic_boost_policies.json",
+    filename_from_src: true,
+}

@@ -78,7 +78,7 @@ public class MagicBoostCoreService extends SystemService {
         publishBinderService(RKContext.PLATFORM_MAGICBOOST_SERVICE, mBinder);
         LocalServices.addService(MagicBoostInternal.class, mLocalService);
         mVendorAmsInternal = LocalServices.getService(VendorActivityManagerServiceInternal.class);
-        loadPoliciesFromFile("/system/etc/magic_boost_policies.json");
+        loadPoliciesFromFile("/apex/com.rockchip.fwkservices/etc/magic_boost_policies.json");
     }
 
     @Override
