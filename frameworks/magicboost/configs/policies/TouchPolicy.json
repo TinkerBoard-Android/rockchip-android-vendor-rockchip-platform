@@ -1,0 +1,76 @@
+{
+    "id": 2,
+    "name": "TouchPolicy",
+    "classname": "com.rockchip.policy.TouchPolicy",
+    "dexpath": "/system/framework/magicboost-policies.jar",
+    "enable": false,
+    "platform_events": [
+         "platform_event_activity_resumed",
+         "platform_event_activity_paused",
+         "platform_event_fling_event",
+         "platform_event_motion_event"
+     ],
+    "action_mapper": [
+        {
+            "event": "move",
+            "actions": [
+                {
+                    "name": "POWER_BOOST",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "com.android.settings/com.android.settings.Settings",
+                                "boost_count": 5,
+                                "profile": "interaction",
+                                "duration": 0
+                            },
+                            {
+                                "component": "com.android.settings/com.android.settings.SubSettings",
+                                "boost_count": 5,
+                                "profile": "interaction",
+                                "duration": 0
+                            },
+                            {
+                                "component": "com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.splash.SplashActivity",
+                                "boost_count": 5,
+                                "profile": "interaction",
+                                "duration": 0
+                            },
+                            {
+                                "component": "com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.detail.ui.DetailActivity",
+                                "boost_count": 5,
+                                "profile": "interaction",
+                                "duration": 0
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "event": "fling",
+            "actions": [
+                {
+                    "name": "POWER_BOOST",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "*",
+                                "profile": "interaction",
+                                "duration": 0
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "event": "up_or_cancel",
+            "actions": [
+                {
+                    "name": "STOP_POWER_BOOST"
+                }
+            ]
+        }
+    ]
+}

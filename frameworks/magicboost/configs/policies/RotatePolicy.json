@@ -1,0 +1,29 @@
+{
+    "id": 4,
+    "name": "RotatePolicy",
+    "classname": "com.rockchip.policy.RotatePolicy",
+    "dexpath": "/system/framework/magicboost-policies.jar",
+    "enable": false,
+    "platform_events": [
+        "platform_event_orientation_changed"
+    ],
+    "action_mapper": [
+        {
+            "event": "orientation_changed",
+            "actions": [
+                {
+                    "name": "POWER_BOOST",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "*",
+                                "profile": "touch_boost",
+                                "duration": 1000
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

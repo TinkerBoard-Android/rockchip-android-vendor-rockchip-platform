@@ -1,0 +1,11 @@
+{
+    "id": 5,
+    "name": "TestPolicy",
+    "classname": "com.rockchip.policy.TestPolicy",
+    "dexpath": "/system/framework/magicboost-policies.jar",
+    "enable": true,
+    "platform_events": [
+      "platform_event_instrumentation_changed"
+    ],
+    "action_mapper": []
+}

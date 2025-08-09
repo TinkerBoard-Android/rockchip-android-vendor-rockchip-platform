@@ -48,7 +48,11 @@ apex {
     ],
     key: "com.rockchip.fwkservices.key",
     prebuilts: [
-        "magic_boost_policies.json",
+        "AppPolicy.json",
+        "TouchPolicy.json",
+        "ScrollableViewPolicy.json",
+        "RotatePolicy.json",
+        "TestPolicy.json",
     ],
     updatable: false,
     required: [

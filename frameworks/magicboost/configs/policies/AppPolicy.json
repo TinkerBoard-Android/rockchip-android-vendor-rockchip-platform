@@ -1,0 +1,128 @@
+{
+    "id": 1,
+    "name": "AppPolicy",
+    "classname": "com.rockchip.policy.AppPolicy",
+    "dexpath": "/system/framework/magicboost-policies.jar",
+    "enable": true,
+    "platform_events": [
+        "platform_event_activity_start",
+        "platform_event_activity_resumed",
+        "platform_event_activity_paused",
+        "platform_event_activity_stop",
+        "platform_event_activity_launchdone"
+    ],
+    "action_mapper": [
+        {
+            "event": "activity_start",
+            "actions": [
+                {
+                    "name": "POWER_BOOST",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "com.android.camera2",
+                                "profile": "app_lunch",
+                                "duration": 12000
+                            },
+                            {
+                                "component": "com.tencent.mm",
+                                "profile": "app_lunch",
+                                "duration": 12000
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "KSWAPD_LITTLE_CORE",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "com.android.camera2"
+                            },
+                            {
+                                "component": "com.tencent.mm"
+                            },
+                            {
+                                "component": "com.smile.gifmaker"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "event": "activity_resumed",
+            "actions": [
+                {
+                    "name": "POWER_BOOST",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "antutu",
+                                "profile": "benchmark",
+                                "duration": 0
+                            },
+                            {
+                                "component": "benchmark",
+                                "profile": "benchmark",
+                                "duration": 0
+                            },
+                            {
+                                "component": "com.android.camera2",
+                                "profile": "camera",
+                                "duration": 0
+                            },
+                            {
+                                "component": "com.android.settings",
+                                "profile": "benchmark",
+                                "duration": 0
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "PROCESS_SCHED",
+                    "params": {
+                        "process_sched_rules": [
+                            {
+                                "component": "com.android.camera2",
+                                "processName": "com.android.camera2",
+                                "duration": -1,
+                                "thread_rules": [
+                                    {
+                                        "threadName": "UI Thread",
+                                        "sched": "SCHED_OTHER",
+                                        "priority": -19
+                                    }
+                                ]
+                            },
+                            {
+                                "component": "com.android.settings",
+                                "processName": "com.android.settings",
+                                "duration": -1,
+                                "thread_rules": [
+                                    {
+                                        "threadName": "UI Thread",
+                                        "sched": "SCHED_OTHER",
+                                        "priority": -19
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "event": "activity_paused",
+            "actions": [
+                {
+                    "name": "STOP_POWER_BOOST"
+                },
+                {
+                    "name": "STOP_PROCESS_SCHED"
+                }
+            ]
+        }
+    ]
+}

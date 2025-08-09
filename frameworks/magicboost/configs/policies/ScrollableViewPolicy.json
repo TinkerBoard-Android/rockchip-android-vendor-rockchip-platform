@@ -1,0 +1,37 @@
+{
+    "id": 3,
+    "name": "ScrollableViewPolicy",
+    "classname": "com.rockchip.policy.ScrollableViewPolicy",
+    "dexpath": "/system/framework/magicboost-policies.jar",
+    "enable": false,
+    "platform_events": [
+        "platform_event_scrollable_view"
+    ],
+    "action_mapper": [
+        {
+            "event": "move",
+            "actions": [
+                {
+                    "name": "POWER_BOOST",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "*",
+                                "profile": "interaction",
+                                "duration": 0
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "event": "up_or_cancel",
+            "actions": [
+                {
+                    "name": "STOP_POWER_BOOST"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+prebuilt_etc {
+    name: "AppPolicy.json",
+    src: "AppPolicy.json",
+    filename_from_src: true,
+    sub_dir: "policies",
+}
+
+prebuilt_etc {
+    name: "TouchPolicy.json",
+    src: "TouchPolicy.json",
+    filename_from_src: true,
+    sub_dir: "policies",
+}
+
+prebuilt_etc {
+    name: "ScrollableViewPolicy.json",
+    src: "ScrollableViewPolicy.json",
+    filename_from_src: true,
+    sub_dir: "policies",
+}
+
+prebuilt_etc {
+    name: "RotatePolicy.json",
+    src: "RotatePolicy.json",
+    filename_from_src: true,
+    sub_dir: "policies",
+}
+
+prebuilt_etc {
+    name: "TestPolicy.json",
+    src: "TestPolicy.json",
+    filename_from_src: true,
+    sub_dir: "policies",
+}
