@@ -24,8 +24,8 @@ import com.android.server.SystemService;
 import com.android.server.am.VendorActivityManagerServiceInternal;
 import com.android.server.ProcessStateInfo;
 
-import com.rockchip.server.Action;
 import com.rockchip.policy.PolicyInfo;
+import com.rockchip.policy.PolicyBase;
 import com.rockchip.server.action.PowerHALBoost;
 import com.rockchip.server.action.ProcessSched;
 
@@ -35,7 +35,9 @@ import java.io.IOException;
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MagicBoostCoreService extends SystemService {
     private static Boolean DEBUG = false;
@@ -52,6 +54,26 @@ public class MagicBoostCoreService extends SystemService {
 
     private boolean mIsSupported = false;
 
+    private interface ActionExecutor {
+        boolean execute(PolicyInfo.ExecutableAction action, String runtimeData);
+    }
+
+    private final Map<String, ActionExecutor> mActionRegistry = new HashMap<>();
+
+    private void registerDefaultExecutors() {
+        mActionRegistry.put("POWER_BOOST", (action, data) -> {
+            mPowerHalBoostAction.doAction(action, data);
+            return true;
+        });
+
+        mActionRegistry.put("PROCESS_SCHED", (action, data) -> {
+            mProcessSchedAction.doAction(action, data);
+            return true;
+        });
+        
+        // KSWAPD_LITTLE_CORE can be added here later
+    }
+
     public MagicBoostCoreService(Context context) {
         super(context);
         mContext = context;
@@ -63,6 +85,7 @@ public class MagicBoostCoreService extends SystemService {
 
             mPowerHalBoostAction = new PowerHALBoost(mContext);
             mProcessSchedAction = new ProcessSched(mContext);
+            registerDefaultExecutors();
         }
     }
 
@@ -78,7 +101,7 @@ public class MagicBoostCoreService extends SystemService {
         publishBinderService(RKContext.PLATFORM_MAGICBOOST_SERVICE, mBinder);
         LocalServices.addService(MagicBoostInternal.class, mLocalService);
         mVendorAmsInternal = LocalServices.getService(VendorActivityManagerServiceInternal.class);
-        loadPoliciesFromFile("/apex/com.rockchip.fwkservices/etc/magic_boost_policies.json");
+        mPolicyManager.loadPolicies("/apex/com.rockchip.fwkservices/etc/policies/");
     }
 
     @Override
@@ -92,19 +115,6 @@ public class MagicBoostCoreService extends SystemService {
         if (phase == SystemService.PHASE_BOOT_COMPLETED) {
             Slog.i(TAG, "MagicBoostCoreService onBootPhase: PHASE_BOOT_COMPLETED");
             mEventManager.onSystemReady();
-        }
-    }
-
-    private void loadPoliciesFromFile(String filePath) {
-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-            StringBuilder jsonString = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                jsonString.append(line);
-            }
-            mPolicyManager.loadPolicies(jsonString.toString());
-        } catch (IOException e) {
-            Slog.e(TAG, "Error reading policy config file: " + filePath, e);
         }
     }
 
@@ -130,6 +140,8 @@ public class MagicBoostCoreService extends SystemService {
                     boolean debugPolicy = false;
                     boolean debugEvent = false;
                     boolean debugCore = false;
+                    boolean debugPowerHalBoost = false;
+                    boolean debugProcessSched = false;
 
                     if (args.length > 1) {
                         String debugCompString = args[1];
@@ -137,12 +149,18 @@ public class MagicBoostCoreService extends SystemService {
                             debugPolicy = true;
                             debugEvent = true;
                             debugCore = true;
+                            debugPowerHalBoost = true;
+                            debugProcessSched = true;
                         } else if (debugCompString.equals("policy")) {
                             debugPolicy = true;
                         } else if (debugCompString.equals("event")) {
                             debugEvent = true;
                         } else if (debugCompString.equals("core")) {
                             debugCore = true;
+                        } else if (debugCompString.equals("power")) {
+                            debugPowerHalBoost = true;
+                        } else if (debugCompString.equals("process")) {
+                            debugProcessSched = true;
                         } else {
                             pw.println("Invalid debug component: " + debugCompString);
                             return;
@@ -151,27 +169,64 @@ public class MagicBoostCoreService extends SystemService {
                         debugCore = true;
                         pw.println("[core] debug state will be switched");
                         pw.println("usage: dumpsys "+ RKContext.PLATFORM_MAGICBOOST_SERVICE + " debug [component]");
-                        pw.println("component: all, policy, event, core");
+                        pw.println("component: all, policy, event, core, power, process");
                     }
 
                     if (debugPolicy) {
                         if (mPolicyManager != null) {
-                            mPolicyManager.switchDebug();
-                            pw.println("[policy] debug state will be switched");
+                            boolean debug = mPolicyManager.switchDebug();
+                            pw.println("[policy] debug state will be switched to " + debug);
                         }
                     }
                     if (debugEvent) {
                         if (mEventManager != null) {
-                            mEventManager.switchDebug();
-                            pw.println("[event] debug state will be switched");
+                            boolean debug = mEventManager.switchDebug();
+                            pw.println("[event] debug state will be switched to " + debug);
                         }
                     }
                     if (debugCore) {
                         DEBUG = !DEBUG;
                         pw.println("[core] has been " + (DEBUG ? "enabled" : "disabled"));
                     }
+                    if (debugPowerHalBoost) {
+                        boolean debug = mPowerHalBoostAction.switchDebug();
+                        pw.println("[power] debug state will be switched to " + debug);
+                    }
+                    if (debugProcessSched) {
+                        boolean debug = mProcessSchedAction.switchDebug();
+                        pw.println("[process] debug state will be switched to " + debug);
+                    }
                     return;
+                } else if ("test".equals(args[0])) {
+                    if (args.length < 2) {
+                        pw.println("usage: dumpsys "+ RKContext.PLATFORM_MAGICBOOST_SERVICE + " test [policy] [event] [data]");
+                        pw.println("policy: " + mPolicyManager.getPolicyNames());
+                        pw.println("event: activity_start, activity_end, activity_resumed, activity_paused, orientation_changed, move, start, end, fling, up_or_cancel");
+                        pw.println("data: component name, e.g. com.android.settings/com.android.settings.Settings");
+                        pw.println("************************************************");
+                    }
+                    String testName = "AppPolicy";
+                    String testEvent = "activity_start";
+                    String testData = "com.android.settings/com.android.settings.Settings";
+                    if (args.length > 1) {
+                        testName = args[1];
+                    }
+                    if (args.length > 2) {
+                        testEvent = args[2];
+                    }
+                    if (args.length > 3) {
+                        testData = args[3];
+                    }
+                    PolicyBase policy = mPolicyManager.getPolicy(testName);
+                    if (policy != null) {
+                        String result = policy.test(testEvent, testData);
+                        pw.println("[test] " + testName + " " + testEvent + " " + testData);
+                        pw.println(result);
+                    } else {
+                        pw.println("No policy found for " + testName);
+                    }
                 }
+                return;
             }
 
             pw.println("MagicBoostCoreService dump:");
@@ -183,35 +238,17 @@ public class MagicBoostCoreService extends SystemService {
 
     private final class LocalServiceInternal extends MagicBoostInternal {
         @Override
-        public boolean doAction(int policyId, String actionName, String actionInfo) {
+        public boolean doAction(int policyId, PolicyInfo.ExecutableAction action, String data) {
             if (DEBUG) {
-                Slog.i(TAG, "doAction: " + mPolicyManager.getPolicyNameByPolicyId(policyId) + " " + actionName + " " + actionInfo);
+                Slog.i(TAG, "doAction: " + mPolicyManager.getPolicyNameByPolicyId(policyId) + " " + action.getName());
             }
-            Action action;
-            try {
-                action = Action.valueOf(actionName);
-            } catch (Exception e) {
-                Slog.e(TAG, "Do not support this action : " + actionName);
+            ActionExecutor executor = mActionRegistry.get(action.getName());
+            if (executor != null) {
+                return executor.execute(action, data);
+            } else {
+                Slog.e(TAG, "No executor found for action: " + action.getName());
                 return false;
             }
-
-            switch (action) {
-                case POWER_BOOST:
-                    mPowerHalBoostAction.doAction(actionInfo, true);
-                    break;
-                case STOP_POWER_BOOST:
-                    mPowerHalBoostAction.doAction(actionInfo, false);
-                    break;
-                case PROCESS_SCHED:
-                    mProcessSchedAction.doAction(actionInfo, true);
-                    break;
-                case STOP_PROCESS_SCHED:
-                    mProcessSchedAction.doAction(actionInfo, false);
-                    break;
-                default:
-                    return false;
-            }
-            return true;
         }
 
         @Override

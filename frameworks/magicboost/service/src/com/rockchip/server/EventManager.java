@@ -43,8 +43,9 @@ public class EventManager {
         mSystemListener.onSystemReady();
     }
 
-    public void switchDebug() {
+    public boolean switchDebug() {
         DEBUG = !DEBUG;
+        return DEBUG;
     }
 
     public void onReportEvent(PlfEventData eventData) {

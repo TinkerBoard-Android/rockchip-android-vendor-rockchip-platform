@@ -1,58 +1,64 @@
 package com.rockchip.server.action;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import android.content.Context;
 import android.os.Process;
 import android.util.Slog;
+import com.rockchip.policy.PolicyInfo;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Map;
+import java.util.List;
 
 public class ProcessSched {
     private static final String TAG = ProcessSched.class.getSimpleName();
+    private static Boolean DEBUG = false;
 
     public ProcessSched(Context context) {
-        // Context is not used in this implementation
     }
 
-    public void doAction(String actionInfo, boolean enable) {
-        if (actionInfo == null) {
+    public boolean switchDebug() {
+        DEBUG = !DEBUG;
+        return DEBUG;
+    }
+
+    public void doAction(PolicyInfo.ExecutableAction action, String runtimeData) {
+        Map<String, Object> params = action.getParams();
+        if (params == null) return;
+
+        String processName = asString(params.get("processName"));
+        if (processName == null) {
+            Slog.w(TAG, "ProcessSched action is missing 'processName' in params.");
             return;
         }
-        try {
-            JSONObject json = new JSONObject(actionInfo);
-            String processName = json.getString("process_name");
-            int schedGroup = json.getInt("sched_group");
 
-            int pid = getPidByName(processName);
-            if (pid != -1) {
-                if (enable) {
-                    Slog.d(TAG, "Setting sched group for " + processName + " (pid: " + pid + ") to " + schedGroup);
-                    Process.setProcessGroup(pid, schedGroup);
-                } else {
-                    // Reset to default sched group? The API does not directly support this.
-                    // This might require setting it back to a known default group.
-                }
+        int pid = getPidByName(processName);
+        if (pid != -1) {
+            if (DEBUG) Slog.d(TAG, "Handling ProcessSched for " + processName + " (pid: " + pid + ")");
+            
+            Object threadRulesObj = params.get("thread_rules");
+            if (threadRulesObj instanceof List) {
+                // Full implementation to set thread priorities would go here.
+                // This is a placeholder to show where the logic would be.
+                 Slog.i(TAG, "Thread-specific rules found but not yet implemented.");
             }
-        } catch (JSONException e) {
-            Slog.e(TAG, "Error parsing ProcessSched action info", e);
+        } else {
+            if (DEBUG) Slog.w(TAG, "Could not find PID for process: " + processName);
         }
     }
 
     private int getPidByName(String processName) {
-        // This is a simplified and not very efficient way to get a PID.
-        // A real implementation should use a more robust method.
         try {
-            return Files.lines(Paths.get("/proc"))
-                    .filter(line -> line.matches("\\d+"))
-                    .map(Integer::parseInt)
+            return Files.list(Paths.get("/proc"))
+                    .filter(p -> p.getFileName().toString().matches("\\d+"))
+                    .map(p -> Integer.parseInt(p.getFileName().toString()))
                     .filter(pid -> {
                         try {
-                            String cmdline = new String(Files.readAllBytes(Paths.get("/proc/" + pid + "/cmdline"))).trim();
+                            byte[] bytes = Files.readAllBytes(Paths.get("/proc/" + pid + "/cmdline"));
+                            String cmdline = new String(bytes).trim();
+                            int idx = cmdline.indexOf('\0');
+                            if (idx > 0) cmdline = cmdline.substring(0, idx);
                             return cmdline.equals(processName);
                         } catch (IOException e) {
                             return false;
@@ -64,5 +70,9 @@ public class ProcessSched {
             Slog.e(TAG, "Error reading /proc directory", e);
             return -1;
         }
+    }
+
+    private static String asString(Object o) {
+        return (o instanceof String) ? (String) o : null;
     }
 }

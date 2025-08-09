@@ -13,10 +13,6 @@ import android.text.TextUtils;
 import android.util.Slog;
 
 public class TestPolicy extends PolicyBase{
-    private final static String TAG = TestPolicy.class.getSimpleName();
-
-    private static final Boolean DEBUG = true;
-
     private static final String TIMING_START = "start";
     private static final String TIMING_END = "end";
 

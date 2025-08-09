@@ -25,6 +25,7 @@ java_library {
         "androidx.annotation_annotation",
     ],
     static_libs: [
+        "gson",
         "rockchip.hardware.power-V1-java",
     ],
     platform_apis: true,

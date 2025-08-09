@@ -9,8 +9,6 @@ import com.rockchip.policy.PolicyInfo;
 import android.util.Slog;
 
 public class RotatePolicy extends PolicyBase {
-    private static final String TAG = RotatePolicy.class.getSimpleName();
-
     private static final String ORIENTATION_CHANGED = "orientation_changed";
     public RotatePolicy(Context context, PolicyInfo info) {
         super(context, info);

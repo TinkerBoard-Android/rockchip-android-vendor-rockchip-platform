@@ -22,8 +22,8 @@ public class PolicyManager {
         mContext = context;
     }
 
-    public void loadPolicies(String json) {
-        List<PolicyBase> policies = PolicyLoader.loadPolicies(mContext, json);
+    public void loadPolicies(String policyDir) {
+        List<PolicyBase> policies = PolicyLoader.loadPolicies(mContext, policyDir);
         for (PolicyBase policy : policies) {
             addPolicy(policy);
         }
@@ -67,6 +67,10 @@ public class PolicyManager {
 
     public List<PolicyBase> getAllPolicies() {
         return mPolicyList;
+    }
+
+    public List<String> getPolicyNames() {
+        return new ArrayList<>(mPolicyMap.keySet());
     }
 
     public void enablePolicy(String policyName) {
@@ -117,11 +121,13 @@ public class PolicyManager {
         }
     }
 
-    public void switchDebug() {
+    public boolean switchDebug() {
+        boolean debug = false;
         synchronized (mPolicyList) {
             for (PolicyBase policy : mPolicyList) {
-                policy.switchDebug();
+                debug = policy.switchDebug();
             }
         }
+        return debug;
     }
 }

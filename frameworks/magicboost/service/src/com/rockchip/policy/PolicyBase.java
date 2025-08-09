@@ -1,20 +1,15 @@
 package com.rockchip.policy;
 
 import com.rockchip.server.MagicBoostInternal;
-import android.util.Slog;
 import android.rockchip.app.PlfEventData;
 import com.android.server.LocalServices;
 import android.content.Context;
+import android.util.Slog;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import com.rockchip.server.Action;
-import com.rockchip.server.ActionMapper;
+import java.util.List;
 
 public abstract class PolicyBase {
-    private final static String TAG = PolicyBase.class.getSimpleName();
+    protected final String TAG = this.getClass().getSimpleName();
     protected Boolean DEBUG = false;
     protected Context mContext;
     protected PolicyInfo mInfo;
@@ -31,8 +26,9 @@ public abstract class PolicyBase {
         mInternal = LocalServices.getService(MagicBoostInternal.class);
     }
 
-    public void switchDebug() {
+    public boolean switchDebug() {
         DEBUG = !DEBUG;
+        return DEBUG;
     }
 
     public void updatePolicyInfo(PolicyInfo info) {
@@ -43,23 +39,27 @@ public abstract class PolicyBase {
         return this.mInfo;
     }
 
-    public void execActions(String eventName, String data) {
-        JSONArray array = mInfo.getActionMapper(eventName);
-        if (array != null) {
-            String actionName = "";
-            ActionMapper actionMapper;
-            for (int i = 0; i < array.length(); i++) {
-                try {
-                    JSONObject jo = array.getJSONObject(i);
-                    actionName = jo.getString("name");
-                    actionMapper = new ActionMapper(actionName, jo);
-                    if (mInternal != null) {
-                        mInternal.doAction(mInfo.id, actionName, actionMapper.getActionInfo(data));
-                    }
-                } catch (JSONException e) {
-                    Slog.e(TAG, "json error ", e);
-                }
+    protected void execActions(String eventName, String runtimeKey) {
+        List<PolicyInfo.ExecutableAction> actions = mInfo.getActions(eventName, runtimeKey);
+        for (PolicyInfo.ExecutableAction a : actions) {
+            if (DEBUG) {
+                Slog.d(TAG, "execActions: eventName=" + eventName + ", runtimeKey=" + runtimeKey + ", action=" + a);
+            }
+            if (mInternal != null) {
+                mInternal.doAction(mInfo.id, a, runtimeKey);
             }
         }
+    }
+
+    public String test(String testName, String testData) {
+        StringBuilder sb = new StringBuilder();
+        List<PolicyInfo.ExecutableAction> actions = mInfo.getActions(testName, testData);
+        for (PolicyInfo.ExecutableAction a : actions) {
+            sb.append(a.toString() + "\n");
+        }
+        if (actions.size() == 0) {
+            sb.append("No actions found for " + testName + " " + testData);
+        }
+        return sb.toString();
     }
 }

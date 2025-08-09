@@ -65,6 +65,15 @@ public final class PowerHALManager {
                 }
                 mMagicBoostService = IMagicBoost.Stub.asInterface(extension);
                 Log.i(TAG, "Successfully connected to Power HAL and MagicBoost extension.");
+
+                BoostSessionTag tag = new BoostSessionTag();
+                tag.pid = Process.myPid();
+                tag.tid = Process.myTid();
+                tag.tag = "system_server"; // Or a more specific tag
+                mSession = mMagicBoostService.openSession(tag);
+                if (mSession == null) {
+                    Log.e(TAG, "openSession returned a null session.");
+                }
             } catch (RemoteException | NoSuchElementException e) {
                 Log.e(TAG, "Failed to connect to Power HAL service", e);
                 mPowerService = null;
@@ -84,12 +93,14 @@ public final class PowerHALManager {
             if (mMagicBoostService == null) {
                 return false;
             }
-            try {
-                return mMagicBoostService.isProfileSupported(profileName);
-            } catch (RemoteException e) {
-                Log.e(TAG, "Failed to check if profile is supported: " + profileName, e);
-                return false;
-            }
+            return true;
+            // TODO: check if the profile is supported with getAvailableProfiles
+            // try {
+            //     return mMagicBoostService.isProfileSupported(profileName);
+            // } catch (RemoteException e) {
+            //     Log.e(TAG, "Failed to check if profile is supported: " + profileName, e);
+            //     return false;
+            // }
         }
     }
 
@@ -98,21 +109,6 @@ public final class PowerHALManager {
             if (mMagicBoostService == null) {
                 Log.w(TAG, "MagicBoost service not available, cannot create session.");
                 return null;
-            }
-            if (mSession == null) {
-                try {
-                    BoostSessionTag tag = new BoostSessionTag();
-                    tag.pid = Process.myPid();
-                    tag.tid = Process.myTid();
-                    tag.tag = "system_server"; // Or a more specific tag
-                    mSession = mMagicBoostService.openSession(tag);
-                    if (mSession == null) {
-                        Log.e(TAG, "openSession returned a null session.");
-                    }
-                } catch (RemoteException e) {
-                    Log.e(TAG, "Failed to open a new boost session", e);
-                    return null;
-                }
             }
             return mSession;
         }
@@ -144,7 +140,12 @@ public final class PowerHALManager {
         IBoostSession session = getSession();
         if (session != null) {
             try {
-                session.release(profileName);
+                if (profileName != null) {
+                    session.release(profileName);
+                } else {
+                    // release all profiles
+                    session.close();
+                }
             } catch (RemoteException e) {
                 Log.e(TAG, "Failed to release profile: " + profileName, e);
             }
