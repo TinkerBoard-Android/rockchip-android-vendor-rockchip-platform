@@ -17,7 +17,7 @@
                         "rules": [
                             {
                                 "component": "*",
-                                "profile": "interaction",
+                                "profile": "INTERACTION",
                                 "duration": 0
                             }
                         ]

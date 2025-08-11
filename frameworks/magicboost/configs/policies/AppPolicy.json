@@ -21,12 +21,12 @@
                         "rules": [
                             {
                                 "component": "com.android.camera2",
-                                "profile": "app_lunch",
+                                "profile": "LAUNCH",
                                 "duration": 12000
                             },
                             {
                                 "component": "com.tencent.mm",
-                                "profile": "app_lunch",
+                                "profile": "LAUNCH",
                                 "duration": 12000
                             }
                         ]
@@ -69,12 +69,7 @@
                             },
                             {
                                 "component": "com.android.camera2",
-                                "profile": "camera",
-                                "duration": 0
-                            },
-                            {
-                                "component": "com.android.settings",
-                                "profile": "benchmark",
+                                "profile": "CAMERA_LAUNCH",
                                 "duration": 0
                             }
                         ]

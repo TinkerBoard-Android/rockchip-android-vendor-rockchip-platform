@@ -21,25 +21,25 @@
                             {
                                 "component": "com.android.settings/com.android.settings.Settings",
                                 "boost_count": 5,
-                                "profile": "interaction",
+                                "profile": "INTERACTION",
                                 "duration": 0
                             },
                             {
                                 "component": "com.android.settings/com.android.settings.SubSettings",
                                 "boost_count": 5,
-                                "profile": "interaction",
+                                "profile": "INTERACTION",
                                 "duration": 0
                             },
                             {
                                 "component": "com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.splash.SplashActivity",
                                 "boost_count": 5,
-                                "profile": "interaction",
+                                "profile": "INTERACTION",
                                 "duration": 0
                             },
                             {
                                 "component": "com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.detail.ui.DetailActivity",
                                 "boost_count": 5,
-                                "profile": "interaction",
+                                "profile": "INTERACTION",
                                 "duration": 0
                             }
                         ]
@@ -56,7 +56,7 @@
                         "rules": [
                             {
                                 "component": "*",
-                                "profile": "interaction",
+                                "profile": "INTERACTION",
                                 "duration": 0
                             }
                         ]
