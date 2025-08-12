@@ -1,0 +1,12 @@
+{
+    "id": 6,
+    "name": "PackagePolicy",
+    "classname": "com.rockchip.policy.PackagePolicy",
+    "dexpath": "/system/framework/magicboost-policies.jar",
+    "enable": true,
+    "platform_events": [
+      "platform_event_package_added",
+      "platform_event_package_removed"
+    ],
+    "action_mapper": []
+}

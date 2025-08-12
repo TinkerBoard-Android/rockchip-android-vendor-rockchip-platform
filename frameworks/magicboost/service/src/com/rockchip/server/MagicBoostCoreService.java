@@ -12,12 +12,14 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
 import android.os.RemoteException;
+import android.os.UserHandle;
 import android.util.Slog;
 
 import android.rockchip.app.IMagicBoostNotifier;
 import android.rockchip.app.PlfEventData;
 
 import com.android.internal.util.DumpUtils;
+import com.android.server.FgThread;
 import com.android.server.LocalServices;
 import com.android.server.SystemService;
 
@@ -47,6 +49,7 @@ public class MagicBoostCoreService extends SystemService {
     private EventManager mEventManager;
     private MagicBoostInternal mLocalService;
     private VendorActivityManagerServiceInternal mVendorAmsInternal;
+    private VendorPackageMonitor mVendorPackageMonitor;
 
     // Action execution units
     private PowerHALBoost mPowerHalBoostAction;
@@ -115,6 +118,8 @@ public class MagicBoostCoreService extends SystemService {
         if (phase == SystemService.PHASE_BOOT_COMPLETED) {
             Slog.i(TAG, "MagicBoostCoreService onBootPhase: PHASE_BOOT_COMPLETED");
             mEventManager.onSystemReady();
+            mVendorPackageMonitor = new VendorPackageMonitor(mEventManager);
+            mVendorPackageMonitor.register(mContext, FgThread.get().getLooper(), UserHandle.ALL, true);
         }
     }
 

@@ -6,6 +6,7 @@ apex_defaults {
         "ScrollableViewPolicy.json",
         "RotatePolicy.json",
         "TestPolicy.json",
+        "PackagePolicy.json",
     ],
 }
 
@@ -40,6 +41,13 @@ prebuilt_etc {
 prebuilt_etc {
     name: "TestPolicy.json",
     src: "TestPolicy.json",
+    filename_from_src: true,
+    sub_dir: "policies",
+}
+
+prebuilt_etc {
+    name: "PackagePolicy.json",
+    src: "PackagePolicy.json",
     filename_from_src: true,
     sub_dir: "policies",
 }

@@ -36,6 +36,10 @@ public class EventManager {
         };
     }
 
+    public boolean isReady() {
+        return mIsSystemReady;
+    }
+
     public void onSystemReady() {
         Slog.i(TAG, "onSystemReady");
         mIsSystemReady = true;
