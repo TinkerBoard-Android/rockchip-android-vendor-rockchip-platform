@@ -40,6 +40,9 @@ apex {
     name: "com.rockchip.fwkservices",
     manifest: "manifest.json",
     androidManifest: "AndroidManifest.xml",
+    defaults: [
+        "magicboost-policies-defaults",
+    ],
     platform_apis: true,
     java_libs: ["service-rockchip"],
     file_contexts: ":apex.test-file_contexts",
@@ -47,13 +50,6 @@ apex {
         "com.rockchip.fwkservices-systemserverclasspath-fragment",
     ],
     key: "com.rockchip.fwkservices.key",
-    prebuilts: [
-        "AppPolicy.json",
-        "TouchPolicy.json",
-        "ScrollableViewPolicy.json",
-        "RotatePolicy.json",
-        "TestPolicy.json",
-    ],
     updatable: false,
     required: [
         "librockchip_servers",

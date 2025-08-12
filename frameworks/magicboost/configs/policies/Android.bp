@@ -1,3 +1,14 @@
+apex_defaults {
+    name: "magicboost-policies-defaults",
+    prebuilts: [
+        "AppPolicy.json",
+        "TouchPolicy.json",
+        "ScrollableViewPolicy.json",
+        "RotatePolicy.json",
+        "TestPolicy.json",
+    ],
+}
+
 prebuilt_etc {
     name: "AppPolicy.json",
     src: "AppPolicy.json",
