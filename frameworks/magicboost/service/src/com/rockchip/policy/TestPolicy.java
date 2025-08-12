@@ -57,6 +57,7 @@ public class TestPolicy extends PolicyBase{
             } else {
                 if (!TextUtils.isEmpty(mCurrentTestCasePkg)) {
                     mCurrentTestCasePkg = "";
+                    mCurrentTestForPkg = "";
                     execActions(TIMING_END, null);
                     updateTestPackage();
                 }
@@ -75,13 +76,15 @@ public class TestPolicy extends PolicyBase{
     }
 
     private void updateTestPackage() {
-        
-        SystemProperties.set("debug.platform.test.pkgname", mCurrentTestCasePkg);
-        
+        // for debugging
+        SystemProperties.set("cts_gts.test.pkgname", mCurrentTestCasePkg);
+
     }
 
     private boolean isTestStatus() {
         return mIsTestStatus;
     }
+
+    
 
 }
