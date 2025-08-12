@@ -58,12 +58,17 @@
                     "params": {
                         "rules": [
                             {
-                                "component": "antutu",
+                                "component": "com.antutu.ABenchMark",
                                 "profile": "benchmark",
                                 "duration": 0
                             },
                             {
-                                "component": "benchmark",
+                                "component": "com.antutu.benchmark.full",
+                                "profile": "benchmark",
+                                "duration": 0
+                            },
+                            {
+                                "component": "com.android.server.cts.device.graphicsstats",
                                 "profile": "benchmark",
                                 "duration": 0
                             },
