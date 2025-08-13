@@ -113,6 +113,14 @@ public class PolicyInfo {
                 specificActions = eventActions.get(pkg);
                 if (specificActions != null) return specificActions;
             }
+
+            // 3. Try matching contains package name
+            for (String pkg : eventActions.keySet()) {
+                if (key.contains(pkg)) {
+                    specificActions = eventActions.get(pkg);
+                    if (specificActions != null) return specificActions;
+                }
+            }
         }
 
         // 3. Fallback to wildcard
