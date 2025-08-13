@@ -44,6 +44,9 @@
                             },
                             {
                                 "component": "com.smile.gifmaker"
+                            },
+                            {
+                                "component": "com.android.settings"
                             }
                         ]
                     }

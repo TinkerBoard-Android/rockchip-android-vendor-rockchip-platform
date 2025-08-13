@@ -212,6 +212,18 @@ public class PolicyInfo {
         String sched;
         Integer priority;
 
+        public String getThreadName() {
+            return threadName;
+        }
+
+        public String getSched() {
+            return sched;
+        }
+
+        public Integer getPriority() {
+            return priority;
+        }
+
         @Override
         public String toString() {
             return "ThreadRule{" +
