@@ -1,0 +1,6 @@
+prebuilt_etc {
+    name: "rockchip.software.magicboost.xml",
+    src: "rockchip.software.magicboost.xml",
+    filename_from_src: true,
+    sub_dir: "permissions",
+}
