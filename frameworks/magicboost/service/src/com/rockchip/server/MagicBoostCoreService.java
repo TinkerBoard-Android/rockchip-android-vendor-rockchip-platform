@@ -74,7 +74,7 @@ public class MagicBoostCoreService extends SystemService {
             return true;
         });
         
-        // KSWAPD_LITTLE_CORE can be added here later
+        // KSWAPD_LIMIT can be added here later
     }
 
     public MagicBoostCoreService(Context context) {

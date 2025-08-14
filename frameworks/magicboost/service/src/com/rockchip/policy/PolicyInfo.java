@@ -65,20 +65,7 @@ public class PolicyInfo {
             return;
         }
 
-        if ("POWER_BOOST".equals(baseName) || "KSWAPD_LITTLE_CORE".equals(baseName)) {
-             if (params.rules != null) {
-                for (Rule rule : params.rules) {
-                    String key = rule.component != null ? rule.component : "*";
-                    Map<String, Object> executableParams = new HashMap<>();
-                    if (rule.profile != null) executableParams.put("profile", rule.profile);
-                    if (rule.duration != null) executableParams.put("duration", rule.duration);
-                    if (rule.boost_count != null) executableParams.put("boost_count", rule.boost_count);
-                    
-                    List<ExecutableAction> actionList = eventActions.computeIfAbsent(key, k -> new ArrayList<>());
-                    actionList.add(new ExecutableAction(baseName, enableFlag, executableParams));
-                }
-            }
-        } else if ("PROCESS_SCHED".equals(baseName)) {
+        if ("PROCESS_SCHED".equals(baseName)) {
             if (params.process_sched_rules != null) {
                 for (ProcessSchedRule rule : params.process_sched_rules) {
                     String key = rule.component != null ? rule.component : "*";
@@ -86,7 +73,18 @@ public class PolicyInfo {
                     executableParams.put("processName", rule.processName);
                     executableParams.put("duration", rule.duration);
                     executableParams.put("thread_rules", rule.thread_rules);
-
+                    List<ExecutableAction> actionList = eventActions.computeIfAbsent(key, k -> new ArrayList<>());
+                    actionList.add(new ExecutableAction(baseName, enableFlag, executableParams));
+                }
+            }
+        } else { // POWER_BOOST, KSWAPD_LITTLE_CORE, etc.
+            if (params.rules != null) {
+                for (Rule rule : params.rules) {
+                    String key = rule.component != null ? rule.component : "*";
+                    Map<String, Object> executableParams = new HashMap<>();
+                    if (rule.profile != null) executableParams.put("profile", rule.profile);
+                    if (rule.duration != null) executableParams.put("duration", rule.duration);
+                    if (rule.boost_count != null) executableParams.put("boost_count", rule.boost_count);
                     List<ExecutableAction> actionList = eventActions.computeIfAbsent(key, k -> new ArrayList<>());
                     actionList.add(new ExecutableAction(baseName, enableFlag, executableParams));
                 }
@@ -219,6 +217,7 @@ public class PolicyInfo {
         String threadName;
         String sched;
         Integer priority;
+        String cpuMask;
 
         public String getThreadName() {
             return threadName;
@@ -232,12 +231,45 @@ public class PolicyInfo {
             return priority;
         }
 
+        public String getCpuMask() {
+            return cpuMask;
+        }
+
+        /**
+         * 获取CPU掩码的整数值
+         * -100: 未设置
+         * -3: super big
+         * -2: big
+         * -1: little
+         * 0: all
+         */
+        public int getCpuMaskInt() {
+            if (cpuMask == null) return -100;
+            if (cpuMask.equals("super_big")) return -3;
+            if (cpuMask.equals("big")) return -2;
+            if (cpuMask.equals("little")) return -1;
+            if (cpuMask.equals("all")) return 0;
+            try {
+                // 支持十进制、十六进制(0x前缀)和二进制(0b前缀)格式
+                if (cpuMask.startsWith("0x") || cpuMask.startsWith("0X")) {
+                    return Integer.parseInt(cpuMask.substring(2), 16);
+                } else if (cpuMask.startsWith("0b") || cpuMask.startsWith("0B")) {
+                    return Integer.parseInt(cpuMask.substring(2), 2);
+                } else {
+                    return Integer.parseInt(cpuMask);
+                }
+            } catch (NumberFormatException e) {
+                return -100;
+            }
+        }
+
         @Override
         public String toString() {
             return "ThreadRule{" +
                     "threadName='" + threadName + '\'' +
                     ", sched='" + sched + '\'' +
                     ", priority=" + priority +
+                    ", cpuMask='" + cpuMask + '\'' +
                     '}';
         }
     }

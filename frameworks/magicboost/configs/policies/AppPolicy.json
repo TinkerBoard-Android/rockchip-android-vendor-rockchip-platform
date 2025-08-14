@@ -33,7 +33,7 @@
                     }
                 },
                 {
-                    "name": "KSWAPD_LITTLE_CORE",
+                    "name": "KSWAPD_LIMIT",
                     "params": {
                         "rules": [
                             {
@@ -107,7 +107,8 @@
                                     {
                                         "threadName": "UI Thread",
                                         "sched": "SCHED_OTHER",
-                                        "priority": -19
+                                        "priority": -19,
+                                        "cpuMask": "big"
                                     }
                                 ]
                             }

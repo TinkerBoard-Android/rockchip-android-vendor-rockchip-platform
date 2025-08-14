@@ -72,7 +72,9 @@ import android.os.Message;
 import android.os.Process;
 import android.os.Trace;
 import android.util.Slog;
+
 import com.rockchip.policy.PolicyInfo;
+import com.rockchip.poweradapter.PowerHALManager;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -98,8 +100,11 @@ public class ProcessSched {
     public final HashMap<Integer, ProcessSchedBoostInfo> mSettingOldThreads = new HashMap<>();
     private final SchedTunningRunnable mSchedTunningRunnable = new SchedTunningRunnable();
 
+    private final PowerHALManager mPowerHALManager;
+
     public ProcessSched(Context context) {
         setupHanler();
+        mPowerHALManager = PowerHALManager.getInstance(context);
     }
 
     private void setupHanler() {
@@ -173,7 +178,7 @@ public class ProcessSched {
         }
         schedProcessInfo.pid = pid;
 
-        List<PolicyInfo.ThreadRule> threadRules = (List<PolicyInfo.ThreadRule>) params.get("thread_rules");
+        List<PolicyInfo.ThreadRule> threadRules = (List<PolicyInfo.ThreadRule>) threadRulesObj;
         if (!updateSchedProcessInfo(threadRules, schedProcessInfo)) {
             Slog.e(TAG, "Failed to parse thread rules for " + processName);
             return;
@@ -233,7 +238,7 @@ public class ProcessSched {
                     continue;
                 }
 
-                SchedThreadInfo threadInfo = new SchedThreadInfo();
+                ThreadInfo threadInfo = new ThreadInfo();
                 String threadNameTrim = threadName.trim();
                 String threadTemp = threadNameTrim;
                 if (threadNameTrim.equals("UI Thread") && schedProcessInfo.pid > 0) {
@@ -247,10 +252,13 @@ public class ProcessSched {
                 threadInfo.thread = threadTemp;
                 threadInfo.schedClass = transferSchedPolicy(sched.trim());
                 threadInfo.prio = priority;
+                threadInfo.cpuMask = rule.getCpuMaskInt();
+
                 if (DEBUG) {
                     Slog.d(TAG, "Parsed rule - Thread: " + threadInfo.thread +
                         ", Sched: " + sched.trim() + "(" + threadInfo.schedClass + ")" +
-                        ", Prio: " + threadInfo.prio);
+                        ", Prio: " + threadInfo.prio +
+                        ", CpuMask: " + threadInfo.cpuMask);
                 }
                 schedProcessInfo.schedThreadInfos.put(threadInfo.thread, threadInfo);
             }
@@ -283,7 +291,7 @@ public class ProcessSched {
                     reader = new BufferedReader(new FileReader(thread.getAbsolutePath() + "/comm"));
                     String comm = reader.readLine();
 
-                    SchedThreadInfo schedInfo = schedProcessInfo.schedThreadInfos.get(comm);
+                    ThreadInfo schedInfo = schedProcessInfo.schedThreadInfos.get(comm);
                     if (schedInfo == null) {
                         for (String t : schedProcessInfo.schedThreadInfos.keySet()) {
                             if (comm != null && t.endsWith("*") && comm.startsWith(t.replace("*", ""))) {
@@ -299,14 +307,21 @@ public class ProcessSched {
                         ThreadInfo oldThread = new ThreadInfo(tid,
                             Process.getThreadPriority(tid),
                             Process.getThreadScheduler(tid));
+                        if (schedInfo.cpuMask != -100) {
+                            // Need to restore cpu mask
+                            oldThread.cpuMask = 0;
+                        }
                         oldTids.put(tid, oldThread);
 
                         ThreadInfo newThread = new ThreadInfo(tid, schedInfo.prio, schedInfo.schedClass);
+                        newThread.cpuMask = schedInfo.cpuMask;
                         newTids.put(tid, newThread);
 
-                        if (DEBUG) Slog.i(TAG, comm + ", tid: " + oldThread.tid + " prio: " + oldThread.prio
-                            + " sched: " + oldThread.schedClass + " ==> prio: "
-                            + newThread.prio + " sched: " + newThread.schedClass);
+                        if (DEBUG) {
+                            Slog.i(TAG, comm + ", tid: " + oldThread.tid + " prio: " + oldThread.prio
+                                + " sched: " + oldThread.schedClass + " ==> prio: "
+                                + newThread.prio + " sched: " + newThread.schedClass + " cpuMask: " + newThread.cpuMask);
+                        }
                     } catch (IllegalArgumentException e) {
                         // Thread might have died.
                         if (DEBUG) Slog.i(TAG, "Thread might have died. tid: " + tid + " comm: " + comm);
@@ -470,6 +485,9 @@ public class ProcessSched {
                 } else {
                     Process.setThreadScheduler(tid, threadInfo.schedClass | Process.SCHED_RESET_ON_FORK, 1);
                 }
+                if (threadInfo.cpuMask != -100) {
+                    mPowerHALManager.setAffinity(threadInfo.tid, threadInfo.cpuMask);
+                }
                 if (DEBUG) Slog.d(TAG, "boost tid: " + threadInfo.tid + " prio: " + threadInfo.prio + " schedClass: " + threadInfo.schedClass);
             } catch (Exception e) {
                 // SecurityException may happen
@@ -554,24 +572,22 @@ public class ProcessSched {
         int tid;
         int prio;
         int schedClass;
+        String thread;
+        int cpuMask = -100; // -100 means not set
 
         public ThreadInfo(int tid, int prio, int schedClass) {
             this.tid = tid;
             this.prio = prio;
             this.schedClass = schedClass;
         }
-    }
 
-    private static class SchedThreadInfo {
-        String thread;
-        int schedClass;
-        int prio;
+        public ThreadInfo() {}
     }
 
     private static class SchedProcessInfo {
         int pid = 0;
         String processName;
-        final HashMap<String, SchedThreadInfo> schedThreadInfos = new HashMap<>();
+        final HashMap<String, ThreadInfo> schedThreadInfos = new HashMap<>();
         Integer duration = 0;
     }
 
