@@ -23,7 +23,6 @@ public abstract class PolicyBase {
     public PolicyBase(Context context, PolicyInfo info) {
         this.mContext = context;
         this.mInfo = info;
-        mInternal = LocalServices.getService(MagicBoostInternal.class);
     }
 
     public boolean switchDebug() {
@@ -40,6 +39,9 @@ public abstract class PolicyBase {
     }
 
     protected void execActions(String eventName, String runtimeKey) {
+        if (mInternal == null) {
+            mInternal = LocalServices.getService(MagicBoostInternal.class);
+        }
         List<PolicyInfo.ExecutableAction> actions = mInfo.getActions(eventName, runtimeKey);
         for (PolicyInfo.ExecutableAction a : actions) {
             if (DEBUG) {

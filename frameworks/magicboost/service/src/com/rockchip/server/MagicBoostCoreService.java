@@ -28,6 +28,7 @@ import com.android.server.ProcessStateInfo;
 
 import com.rockchip.policy.PolicyInfo;
 import com.rockchip.policy.PolicyBase;
+import com.rockchip.server.action.ActionExecutor;
 import com.rockchip.server.action.PowerHALBoost;
 import com.rockchip.server.action.ProcessSched;
 import com.rockchip.server.action.KSwapdLimit;
@@ -59,27 +60,14 @@ public class MagicBoostCoreService extends SystemService {
 
     private boolean mIsSupported = false;
 
-    private interface ActionExecutor {
-        boolean execute(PolicyInfo.ExecutableAction action, String runtimeData);
-    }
-
     private final Map<String, ActionExecutor> mActionRegistry = new HashMap<>();
 
     private void registerDefaultExecutors() {
-        mActionRegistry.put("POWER_BOOST", (action, data) -> {
-            mPowerHalBoostAction.doAction(action, data);
-            return true;
-        });
+        mActionRegistry.put("POWER_BOOST", new PowerHALBoost(mContext));
 
-        mActionRegistry.put("PROCESS_SCHED", (action, data) -> {
-            mProcessSchedAction.doAction(action, data);
-            return true;
-        });
+        mActionRegistry.put("PROCESS_SCHED", new ProcessSched(mContext));
 
-        mActionRegistry.put("KSWAPD_LIMIT", (action, data) -> {
-            mKSwapdLimitAction.doAction(action, data);
-            return true;
-        });
+        mActionRegistry.put("KSWAPD_LIMIT", new KSwapdLimit(mContext));
     }
 
     public MagicBoostCoreService(Context context) {
@@ -91,9 +79,6 @@ public class MagicBoostCoreService extends SystemService {
             mEventManager = new EventManager(mContext, mPolicyManager);
             mLocalService = new LocalServiceInternal();
 
-            mPowerHalBoostAction = new PowerHALBoost(mContext);
-            mProcessSchedAction = new ProcessSched(mContext);
-            mKSwapdLimitAction = new KSwapdLimit(mContext);
             registerDefaultExecutors();
         }
     }
@@ -200,11 +185,11 @@ public class MagicBoostCoreService extends SystemService {
                         pw.println("[core] has been " + (DEBUG ? "enabled" : "disabled"));
                     }
                     if (debugPowerHalBoost) {
-                        boolean debug = mPowerHalBoostAction.switchDebug();
+                        boolean debug = mActionRegistry.get("POWER_BOOST").switchDebug();
                         pw.println("[power] debug state will be switched to " + debug);
                     }
                     if (debugProcessSched) {
-                        boolean debug = mProcessSchedAction.switchDebug();
+                        boolean debug = mActionRegistry.get("PROCESS_SCHED").switchDebug();
                         pw.println("[process] debug state will be switched to " + debug);
                     }
                     return;

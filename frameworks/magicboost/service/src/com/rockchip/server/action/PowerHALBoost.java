@@ -7,35 +7,27 @@ import android.util.Slog;
 
 import java.util.Map;
 
-public class PowerHALBoost {
-    private static final String TAG = PowerHALBoost.class.getSimpleName();
-    private static Boolean DEBUG = false;
-    private final PowerHALManager mPowerHALManager;
-
+public class PowerHALBoost extends ActionExecutor {
     public PowerHALBoost(Context context) {
-        mPowerHALManager = PowerHALManager.getInstance(context);
+        super(context);
     }
 
-    public boolean switchDebug() {
-        DEBUG = !DEBUG;
-        return DEBUG;
-    }
-
-    public void doAction(PolicyInfo.ExecutableAction action, String runtimeData) {
+    @Override
+    protected boolean doActionStub(PolicyInfo.ExecutableAction action, String runtimeData) {
         Map<String, Object> params = action.getParams();
-        if (params == null) return;
+        if (params == null) return false;
 
         String profile = asString(params.get("profile"));
         Integer duration = asInt(params.get("duration"));
 
         if (profile == null && action.isEnable()) {
             Slog.e(TAG, "Power action missing 'profile' in params");
-            return;
+            return false;
         }
 
         if (!mPowerHALManager.isProfileSupported(profile)) {
             Slog.e(TAG, "Power profile not found: " + profile);
-            return;
+            return false;
         }
 
         if (action.isEnable()) {
@@ -46,6 +38,7 @@ public class PowerHALBoost {
             if (DEBUG) Slog.d(TAG, "Releasing profile=" + (profile != null ? profile : "all") + " for " + runtimeData);
             mPowerHALManager.releaseProfile(profile);
         }
+        return true;
     }
 
     private static String asString(Object o) {

@@ -79,7 +79,6 @@ import com.android.server.LocalServices;
 import com.rockchip.policy.PolicyInfo;
 import com.rockchip.poweradapter.PowerHALManager;
 import com.rockchip.server.MagicBoostInternal;
-import com.rockchip.generic.ProcessUtils;
 import com.rockchip.generic.Definations;
 
 import java.io.BufferedReader;
@@ -93,7 +92,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ProcessSched {
+public class ProcessSched extends ActionExecutor {
     private static final String TAG = ProcessSched.class.getSimpleName();
     private static Boolean DEBUG = false;
 
@@ -106,13 +105,9 @@ public class ProcessSched {
     public final HashMap<Integer, ProcessSchedBoostInfo> mSettingOldThreads = new HashMap<>();
     private final SchedTunningRunnable mSchedTunningRunnable = new SchedTunningRunnable();
 
-    private final PowerHALManager mPowerHALManager;
-
-    private MagicBoostInternal mMagicBoostInternal;
-
     public ProcessSched(Context context) {
+        super(context);
         setupHanler();
-        mPowerHALManager = PowerHALManager.getInstance(context);
     }
 
     private void setupHanler() {
@@ -151,16 +146,18 @@ public class ProcessSched {
     //== 主工作流程: 由策略驱动 (Policy-Driven Main Workflow)
     //================================================================================
 
-    @SuppressWarnings("unchecked")
-    public void doAction(PolicyInfo.ExecutableAction action, String runtimeData) {
+    @Override
+    public boolean doActionStub(PolicyInfo.ExecutableAction action, String runtimeData) {
         Map<String, Object> params = action.getParams();
-        if (params == null) return;
+        if (params == null) return false;
 
-        mMagicBoostInternal = LocalServices.getService(MagicBoostInternal.class);
+        if (mMagicBoostInternal == null) {
+            mMagicBoostInternal = LocalServices.getService(MagicBoostInternal.class);
+        }
 
         if (mMagicBoostInternal == null) {
             Slog.w(TAG, "MagicBoostInternal is not initialized");
-            return;
+            return false;
         }
 
         SchedProcessInfo schedProcessInfo = new SchedProcessInfo();
@@ -169,7 +166,7 @@ public class ProcessSched {
         if (processName == null) {
             Slog.w(TAG, "ProcessSched action is missing 'processName' in params. Assuming restoreThread.");
             restoreThread();
-            return;
+            return false;
         }
         schedProcessInfo.processName = processName;
 
@@ -183,7 +180,7 @@ public class ProcessSched {
         Object threadRulesObj = params.get("thread_rules");
         if (!(threadRulesObj instanceof List)) {
             Slog.w(TAG, "ProcessSched action is missing 'thread_rules' or it's not a list.");
-            return;
+            return false;
         }
 
         int pid = -1;
@@ -197,14 +194,14 @@ public class ProcessSched {
 
         if (pid == -1) {
             if (DEBUG) Slog.w(TAG, "Could not find PID for process: " + processName);
-            return;
+            return false;
         }
         schedProcessInfo.pid = pid;
 
         List<PolicyInfo.ThreadRule> threadRules = (List<PolicyInfo.ThreadRule>) threadRulesObj;
         if (!updateSchedProcessInfo(threadRules, schedProcessInfo)) {
             Slog.e(TAG, "Failed to parse thread rules for " + processName);
-            return;
+            return false;
         }
 
         if (DEBUG) {
@@ -219,7 +216,7 @@ public class ProcessSched {
         if (schedProcessInfo.duration > 0) {
             if (mForegroundScheduleThreads != null && mForegroundScheduleThreads.pid == mSchedTunningRunnable.topAppPid) {
                 Slog.i(TAG, "don't change sched in game mode");
-                return;
+                return false;
             }
             // Trace.asyncTraceBegin(TRACE_TAG_ACTIVITY_MANAGER, "schedule Boost for :" + mSchedTunningRunnable.topAppPid, 0);
             mHandler.post(mSchedTunningRunnable);
@@ -237,12 +234,13 @@ public class ProcessSched {
                 } else {
                     if (mForegroundScheduleThreads.boostThreads.size() == 1) {
                         mHandler.post(mSchedTunningRunnable);
-                        return;
+                        return true;
                     }
                 }
             }
             mHandler.postDelayed(mSchedTunningRunnable, SCHED_TUNNING_DELAY);
         }
+        return true;
     }
     
     private boolean updateSchedProcessInfo(List<PolicyInfo.ThreadRule> threadRules, SchedProcessInfo schedProcessInfo) {
