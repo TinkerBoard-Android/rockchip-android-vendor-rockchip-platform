@@ -53,6 +53,7 @@ public class PolicyInfo {
         String actionName = action.getName();
         if (actionName == null) return;
 
+        // STOP_POWER_BOOST, STOP_PROCESS_SCHED, STOP_KSWAPD_LIMIT, etc.
         boolean isStopAction = actionName.startsWith("STOP_");
         String baseName = isStopAction ? actionName.substring(5) : actionName;
         boolean enableFlag = !isStopAction;
@@ -99,31 +100,36 @@ public class PolicyInfo {
         Map<String, List<ExecutableAction>> eventActions = compiledActions.get(event);
         if (eventActions == null) return new ArrayList<>();
 
+        List<ExecutableAction> actions = new ArrayList<>();
         // 1. Try exact match (component or package)
         if (key != null) {
             List<ExecutableAction> specificActions = eventActions.get(key);
-            if (specificActions != null) return specificActions;
-
-            // 2. If key is a component, try matching by package only
-            int slash = key.indexOf('/');
-            if (slash > 0) {
-                String pkg = key.substring(0, slash);
-                specificActions = eventActions.get(pkg);
-                if (specificActions != null) return specificActions;
-            }
-
-            // 3. Try matching contains package name
-            for (String pkg : eventActions.keySet()) {
-                if (key.contains(pkg)) {
+            if (specificActions != null) {
+                actions.addAll(specificActions);
+            } else {
+                // 2. If key is a component, try matching by package only
+                int slash = key.indexOf('/');
+                if (slash > 0) {
+                    String pkg = key.substring(0, slash);
                     specificActions = eventActions.get(pkg);
-                    if (specificActions != null) return specificActions;
+                    if (specificActions != null) actions.addAll(specificActions);
+                } else {
+                    // 3. Try matching contains package name
+                    for (String pkg : eventActions.keySet()) {
+                        if (key.contains(pkg)) {
+                            specificActions = eventActions.get(pkg);
+                            if (specificActions != null) actions.addAll(specificActions);
+                        }
+                    }
                 }
             }
         }
 
         // 3. Fallback to wildcard
         List<ExecutableAction> wildcardActions = eventActions.get("*");
-        return wildcardActions != null ? wildcardActions : new ArrayList<>();
+        if (wildcardActions != null) actions.addAll(wildcardActions);
+
+        return actions;
     }
 
     @Override
@@ -233,34 +239,6 @@ public class PolicyInfo {
 
         public String getCpuMask() {
             return cpuMask;
-        }
-
-        /**
-         * 获取CPU掩码的整数值
-         * -100: 未设置
-         * -3: super big
-         * -2: big
-         * -1: little
-         * 0: all
-         */
-        public int getCpuMaskInt() {
-            if (cpuMask == null) return -100;
-            if (cpuMask.equals("super_big")) return -3;
-            if (cpuMask.equals("big")) return -2;
-            if (cpuMask.equals("little")) return -1;
-            if (cpuMask.equals("all")) return 0;
-            try {
-                // 支持十进制、十六进制(0x前缀)和二进制(0b前缀)格式
-                if (cpuMask.startsWith("0x") || cpuMask.startsWith("0X")) {
-                    return Integer.parseInt(cpuMask.substring(2), 16);
-                } else if (cpuMask.startsWith("0b") || cpuMask.startsWith("0B")) {
-                    return Integer.parseInt(cpuMask.substring(2), 2);
-                } else {
-                    return Integer.parseInt(cpuMask);
-                }
-            } catch (NumberFormatException e) {
-                return -100;
-            }
         }
 
         @Override

@@ -12,9 +12,10 @@ import java.util.List;
 
 public class AppPolicy extends PolicyBase {
     private static final String ACTIVITY_START = "activity_start";
-    private static final String ACTIVITY_END = "activity_end";
+    private static final String ACTIVITY_LAUNCHDONE = "activity_launchdone";
     private static final String ACTIVITY_RESUMED = "activity_resumed";
     private static final String ACTIVITY_PAUSED = "activity_paused";
+    private static final String ACTIVITY_STOP = "activity_stop";
 
     public AppPolicy(Context context, PolicyInfo info) {
         super(context, info);
@@ -40,11 +41,13 @@ public class AppPolicy extends PolicyBase {
         if (PlfEvent.PLATFORM_EVENT_ACTIVITY_START.equals(eventName)) {
             action = ACTIVITY_START;
         } else if (PlfEvent.PLATFORM_EVENT_ACTIVITY_LAUNCHDONE.equals(eventName)) {
-            action = ACTIVITY_END;
+            action = ACTIVITY_LAUNCHDONE;
         } else if (PlfEvent.PLATFORM_EVENT_ACTIVITY_RESUMED.equals(eventName)) {
             action = ACTIVITY_RESUMED;
         } else if (PlfEvent.PLATFORM_EVENT_ACTIVITY_PAUSED.equals(eventName)) {
             action = ACTIVITY_PAUSED;
+        } else if (PlfEvent.PLATFORM_EVENT_ACTIVITY_STOP.equals(eventName)) {
+            action = ACTIVITY_STOP;
         }
         
         if (action != null) {

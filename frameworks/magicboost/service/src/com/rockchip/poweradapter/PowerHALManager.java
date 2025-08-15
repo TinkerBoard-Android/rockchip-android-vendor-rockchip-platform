@@ -34,7 +34,12 @@ public final class PowerHALManager {
     private IBoostSession mSession;
 
     private PowerHALManager(Context context) {
-        connectToPowerHAL();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                connectToPowerHAL();
+            }
+        }).start();
     }
 
     public static PowerHALManager getInstance(Context context) {
@@ -121,6 +126,9 @@ public final class PowerHALManager {
      * @param durationMs  The duration in milliseconds. 0 for indefinite.
      */
     public void acquireProfile(String profileName, int durationMs) {
+        if (mMagicBoostService == null) {
+            return;
+        }
         IBoostSession session = getSession();
         if (session != null) {
             try {
@@ -137,6 +145,9 @@ public final class PowerHALManager {
      * @param profileName The name of the profile to release.
      */
     public void releaseProfile(String profileName) {
+        if (mMagicBoostService == null) {
+            return;
+        }
         IBoostSession session = getSession();
         if (session != null) {
             try {

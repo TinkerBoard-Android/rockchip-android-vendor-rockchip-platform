@@ -30,6 +30,7 @@ import com.rockchip.policy.PolicyInfo;
 import com.rockchip.policy.PolicyBase;
 import com.rockchip.server.action.PowerHALBoost;
 import com.rockchip.server.action.ProcessSched;
+import com.rockchip.server.action.KSwapdLimit;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -54,6 +55,7 @@ public class MagicBoostCoreService extends SystemService {
     // Action execution units
     private PowerHALBoost mPowerHalBoostAction;
     private ProcessSched mProcessSchedAction;
+    private KSwapdLimit mKSwapdLimitAction;
 
     private boolean mIsSupported = false;
 
@@ -73,8 +75,11 @@ public class MagicBoostCoreService extends SystemService {
             mProcessSchedAction.doAction(action, data);
             return true;
         });
-        
-        // KSWAPD_LIMIT can be added here later
+
+        mActionRegistry.put("KSWAPD_LIMIT", (action, data) -> {
+            mKSwapdLimitAction.doAction(action, data);
+            return true;
+        });
     }
 
     public MagicBoostCoreService(Context context) {
@@ -88,6 +93,7 @@ public class MagicBoostCoreService extends SystemService {
 
             mPowerHalBoostAction = new PowerHALBoost(mContext);
             mProcessSchedAction = new ProcessSched(mContext);
+            mKSwapdLimitAction = new KSwapdLimit(mContext);
             registerDefaultExecutors();
         }
     }

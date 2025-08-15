@@ -44,9 +44,6 @@
                             },
                             {
                                 "component": "com.smile.gifmaker"
-                            },
-                            {
-                                "component": "com.android.settings"
                             }
                         ]
                     }
@@ -125,6 +122,14 @@
                 },
                 {
                     "name": "STOP_PROCESS_SCHED"
+                }
+            ]
+        },
+        {
+            "event": "activity_launchdone",
+            "actions": [
+                {
+                    "name": "STOP_KSWAPD_LIMIT"
                 }
             ]
         }

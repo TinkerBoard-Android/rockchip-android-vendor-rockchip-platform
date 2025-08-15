@@ -73,8 +73,14 @@ import android.os.Process;
 import android.os.Trace;
 import android.util.Slog;
 
+import com.android.server.ProcessStateInfo;
+import com.android.server.LocalServices;
+
 import com.rockchip.policy.PolicyInfo;
 import com.rockchip.poweradapter.PowerHALManager;
+import com.rockchip.server.MagicBoostInternal;
+import com.rockchip.generic.ProcessUtils;
+import com.rockchip.generic.Definations;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -101,6 +107,8 @@ public class ProcessSched {
     private final SchedTunningRunnable mSchedTunningRunnable = new SchedTunningRunnable();
 
     private final PowerHALManager mPowerHALManager;
+
+    private MagicBoostInternal mMagicBoostInternal;
 
     public ProcessSched(Context context) {
         setupHanler();
@@ -148,6 +156,13 @@ public class ProcessSched {
         Map<String, Object> params = action.getParams();
         if (params == null) return;
 
+        mMagicBoostInternal = LocalServices.getService(MagicBoostInternal.class);
+
+        if (mMagicBoostInternal == null) {
+            Slog.w(TAG, "MagicBoostInternal is not initialized");
+            return;
+        }
+
         SchedProcessInfo schedProcessInfo = new SchedProcessInfo();
 
         String processName = asString(params.get("processName"));
@@ -171,7 +186,15 @@ public class ProcessSched {
             return;
         }
 
-        int pid = getPidByName(processName);
+        int pid = -1;
+        List<ProcessStateInfo> runningProcesses = mMagicBoostInternal.getRunningProcesses();
+        for (ProcessStateInfo process : runningProcesses) {
+            if (process.getProcessName().equals(processName)) {
+                pid = process.getPid();
+                break;
+            }
+        }
+
         if (pid == -1) {
             if (DEBUG) Slog.w(TAG, "Could not find PID for process: " + processName);
             return;
@@ -252,7 +275,7 @@ public class ProcessSched {
                 threadInfo.thread = threadTemp;
                 threadInfo.schedClass = transferSchedPolicy(sched.trim());
                 threadInfo.prio = priority;
-                threadInfo.cpuMask = rule.getCpuMaskInt();
+                threadInfo.cpuMask = Definations.getCpuMaskInt(rule.getCpuMask());
 
                 if (DEBUG) {
                     Slog.d(TAG, "Parsed rule - Thread: " + threadInfo.thread +
@@ -505,30 +528,6 @@ public class ProcessSched {
             case "SCHED_OTHER": // 0
             default:
                 return Process.SCHED_OTHER;
-        }
-    }
-
-    private int getPidByName(String processName) {
-        try {
-            return Files.list(Paths.get("/proc"))
-                    .filter(p -> p.getFileName().toString().matches("\\d+"))
-                    .map(p -> Integer.parseInt(p.getFileName().toString()))
-                    .filter(pid -> {
-                        try {
-                            byte[] bytes = Files.readAllBytes(Paths.get("/proc/" + pid + "/cmdline"));
-                            String cmdline = new String(bytes).trim();
-                            int idx = cmdline.indexOf('\0');
-                            if (idx > 0) cmdline = cmdline.substring(0, idx);
-                            return cmdline.equals(processName);
-                        } catch (IOException e) {
-                            return false;
-                        }
-                    })
-                    .findFirst()
-                    .orElse(-1);
-        } catch (IOException e) {
-            Slog.e(TAG, "Error reading /proc directory", e);
-            return -1;
         }
     }
 
