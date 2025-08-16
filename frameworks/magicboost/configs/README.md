@@ -4,6 +4,20 @@
 
 ---
 
+## 调试说明
+
+执行 `dumpsys magic_boost_service load /data/media/0/` 即可临时加载该目录下 (`/sdcard/`) 的所有配置文件。
+
+执行 `dumpsys magic_boost_service` 查看当前加载的策略。
+
+调试完成后，可以再添加到 `apex` 中，编译到固件，开机会自动加载。
+
+## 加载条件
+
+- `platform` 和 `model` 需要匹配当前设备。`platform` 对应 `ro.board.platform`，`model` 对应 `ro.product.odm.model`。
+- `enable` 需要为 `true`。
+- `platform` 和 `model` 不填写时，默认匹配所有平台和产品。
+
 ## MagicBoost 策略配置文件说明
 
 MagicBoost 通过 JSON 文件定义其行为策略。本文件将详细说明如何配置这些策略。

@@ -1,0 +1,39 @@
+{
+    "id": 8,
+    "name": "AppPolicy_rk3588",
+    "classname": "com.rockchip.policy.AppPolicy",
+    "dexpath": "/system/framework/magicboost-policies.jar",
+    "enable": true,
+    "platform": "rk3588",
+    "model": "rk3588_u",
+    "platform_events": [
+        "platform_event_activity_resumed"
+    ],
+    "action_mapper": [
+        {
+            "event": "activity_resumed",
+            "actions": [
+                {
+                    "name": "POWER_BOOST",
+                    "params": {
+                        "rules": [
+                            {
+                                "component": "com.android.settings",
+                                "profile": "benchmark",
+                                "duration": 0
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "event": "activity_paused",
+            "actions": [
+                {
+                    "name": "STOP_POWER_BOOST"
+                }
+            ]
+        }
+    ]
+}

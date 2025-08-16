@@ -18,6 +18,8 @@ public class PolicyInfo {
     public String name;
     public String classname;
     public String dexpath;
+    public String platform = "generic";
+    public String model = "generic";
     public boolean enable;
     public int priority = 99;
     private ArrayList<String> platform_events;

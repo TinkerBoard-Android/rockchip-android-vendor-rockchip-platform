@@ -221,6 +221,15 @@ public class MagicBoostCoreService extends SystemService {
                     } else {
                         pw.println("No policy found for " + testName);
                     }
+                } else if ("load".equals(args[0])) {
+                    if (args.length < 2) {
+                        pw.println("usage: dumpsys "+ RKContext.PLATFORM_MAGICBOOST_SERVICE + " load [policy dir]");
+                        pw.println("policy dir: /data/media/0/");
+                        return;
+                    }
+                    pw.println("[load] loading policy from: " + args[1]);
+                    String policyDir = args[1];
+                    mPolicyManager.loadPolicies(policyDir);
                 }
                 return;
             }

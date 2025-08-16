@@ -5,6 +5,7 @@ import com.rockchip.policy.PolicyBase;
 import com.rockchip.policy.PolicyInfo;
 import android.content.Context;
 import android.util.Slog;
+import android.os.SystemProperties;
 
 import java.io.File;
 import java.io.FileReader;
@@ -28,9 +29,28 @@ public class PolicyLoader {
 
         if (policyFiles != null) {
             for (File policyFile : policyFiles) {
+                Slog.i(TAG, "Loading policy: " + policyFile.getName());
                 try (FileReader reader = new FileReader(policyFile)) {
                     PolicyInfo policyInfo = gson.fromJson(reader, PolicyInfo.class);
-                    if (policyInfo != null && policyInfo.enable) {
+                    Slog.i(TAG, "Readed policy: " + policyInfo.name + " " + policyInfo.platform + " " + policyInfo.model);
+                    // 检查策略信息是否有效且已启用
+                    if (policyInfo == null || !policyInfo.enable) {
+                        continue;
+                    }
+
+                    // 获取系统平台和ODM信息
+                    String currentPlatform = SystemProperties.get("ro.board.platform", "");
+                    String currentOdmModel = SystemProperties.get("ro.product.odm.model", "");
+
+                    // 检查平台兼容性
+                    boolean platformMatch = "generic".equals(policyInfo.platform)
+                                         || policyInfo.platform.equals(currentPlatform);
+
+                    // 检查ODM兼容性
+                    boolean odmMatch = "generic".equals(policyInfo.model)
+                                    || policyInfo.model.equals(currentOdmModel);
+
+                    if (platformMatch && odmMatch) {
                         policyInfo.compile(); // Pre-compile the actions
                         PolicyBase policy = createPolicyInstance(context, policyInfo);
                         if (policy != null) {
