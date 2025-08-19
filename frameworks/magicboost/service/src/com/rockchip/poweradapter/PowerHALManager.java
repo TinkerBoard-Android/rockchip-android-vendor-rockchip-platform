@@ -3,7 +3,7 @@ package com.rockchip.poweradapter;
 import rockchip.hardware.power.IMagicBoost;
 import rockchip.hardware.power.IBoostSession;
 import rockchip.hardware.power.BoostSessionTag;
-
+import rockchip.hardware.power.IBoostSessionCallback;
 import rockchip.hardware.power.BoostConfig;
 
 import java.util.NoSuchElementException;
@@ -34,12 +34,7 @@ public final class PowerHALManager {
     private IBoostSession mSession;
 
     private PowerHALManager(Context context) {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                connectToPowerHAL();
-            }
-        }).start();
+        connectToPowerHAL();
     }
 
     public static PowerHALManager getInstance(Context context) {
@@ -75,10 +70,26 @@ public final class PowerHALManager {
                 tag.pid = Process.myPid();
                 tag.tid = Process.myTid();
                 tag.tag = "system_server"; // Or a more specific tag
-                mSession = mMagicBoostService.openSession(tag);
-                if (mSession == null) {
-                    Log.e(TAG, "openSession returned a null session.");
-                }
+                mMagicBoostService.openSessionAsync(tag, new IBoostSessionCallback.Stub() {
+                    @Override
+                    public void onSessionCreated(int status, IBoostSession session) {
+                        if (status == 0) {
+                            mSession = session;
+                            Log.i(TAG, "Session created successfully.");
+                        } else {
+                            Log.e(TAG, "Failed to create session: " + status);
+                        }
+                    }
+                    @Override
+                    public String getInterfaceHash() {
+                        return IBoostSessionCallback.HASH;
+                    }
+
+                    @Override
+                    public int getInterfaceVersion() {
+                        return IBoostSessionCallback.VERSION;
+                    }
+                });
             } catch (RemoteException | NoSuchElementException e) {
                 Log.e(TAG, "Failed to connect to Power HAL service", e);
                 mPowerService = null;
